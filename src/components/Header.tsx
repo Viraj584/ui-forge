@@ -4,7 +4,7 @@ export function Header() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <a
-            href="/"
+            href="#"
             className="flex items-center gap-2 text-slate-900 hover:text-copper-600 transition-colors"
           >
             <svg className="h-8 w-8 text-copper-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

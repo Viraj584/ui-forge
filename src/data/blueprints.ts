@@ -28,8 +28,8 @@ export const BLUEPRINTS: UIBlueprint[] = [
     subtitle:
       'A 5-page real-time 3D WebGL storytelling architecture combining Takehiko Inoue’s colored manga aesthetics with Lusion-grade scroll choreography.',
     inspiration: 'Vagabond Manga × Lusion.co',
-    referenceUrl: 'https://github.com/Viraj584/3d-ui-demo',
-    referenceLabel: 'View GitHub Demo',
+    referenceUrl: 'https://viraj584.github.io/3d-ui-demo/',
+    referenceLabel: 'Open Live 3D Demo',
     palette: [
       { name: 'Sumi Obsidian', hex: '#0A0908' },
       { name: 'Washi Paper', hex: '#F2ECE1' },
