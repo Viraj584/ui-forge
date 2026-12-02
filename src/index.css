@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --color-copper: #b87333;
+  --color-copper-50: #fdf3ec;
+  --color-copper-100: #f6e3d5;
+  --color-copper-200: #ecd9c2;
+  --color-copper-300: #dfc4a9;
+  --color-copper-400: #cf9f7f;
+  --color-copper-500: #b87333;
+  --color-copper-600: #9d5a26;
+  --color-copper-700: #82491f;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+  ::selection {
+    @apply bg-copper/30;
+  }
+}
+
+@layer utilities {
+  .animate-spin-slow {
+    animation: spin 20s linear infinite;
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
