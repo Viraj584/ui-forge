@@ -38,7 +38,13 @@ ui-forge/
 │   ├── mcp-connections.md             # Figma & Google Stitch MCP setup & rules
 │   ├── open-source-toolkits.md        # Curated open-source UI toolkits & recipe stacks
 │   ├── subagent-orchestration.md      # Specialist subagent prompts & handoff waves
+│   ├── ui-inspiration-dataset.md      # Prompt → exceptional UI reference combos (3D, Apple-style, funky, classy, smooth)
+│   ├── design-contract.md             # Template: aesthetic anchor, palette, typography, motion, 3D, stack
 │   └── quality-and-blueprints.md      # Anti-AI-slop rubric & 2D/3D UI blueprints
 └── scripts/
-    └── check_mcp_connections.mjs      # Zero-dependency MCP preflight script
+    ├── check_mcp_connections.mjs      # Zero-dependency MCP preflight script
+    ├── anti-slop-preflight.mjs        # Mandatory anti-AI-slop gate (runs before build)
+    ├── scrape_inspiration.sh          # Weekly inspiration gallery scraper (automation)
+    ├── slop-score-dashboard.html      # Visual anti-slop scorecard (open in browser)
+    └── archetype-classifier.html      # Interactive archetype questionnaire for non-technical users
 ```

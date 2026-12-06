@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI Forge — Archetype Classifier</title>
+<style>
+  :root {
+    --ground: #0b0c10;
+    --elevated: #14161f;
+    --border: #2a2e3a;
+    --accent-1: #00d9a5;
+    --accent-2: #ff6b6b;
+    --text: #e8eaed;
+    --text-muted: #8a8f98;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--ground); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { max-width: 700px; margin: 0 auto; padding: 40px 24px; line-height: 1.6; }
+  header { margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .subtitle { color: var(--text-muted); font-size: 14px; }
+  .intro { background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 32px; }
+  .intro p { color: var(--text-muted); font-size: 14px; margin-bottom: 16px; }
+  .intro ul { color: var(--text-muted); font-size: 14px; padding-left: 20px; }
+  .intro li { margin-bottom: 6px; }
+
+  .step { display: none; animation: fadeIn 0.3s ease; }
+  .step.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .question { margin-bottom: 32px; }
+  .question h2 { font-size: 20px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+  .question p { color: var(--text-muted); font-size: 14px; margin-bottom: 16px; }
+
+  .options { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .option { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: var(--elevated); border: 2px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: all 0.2s; }
+  .option:hover { border-color: var(--accent-1); background: rgba(0,217,165,0.05); }
+  .option.selected { border-color: var(--accent-1); background: rgba(0,217,165,0.12); }
+  .option input { appearance: none; width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--border); cursor: pointer; position: relative; }
+  .option.selected input { border-color: var(--accent-1); }
+  .option input::after { content: ''; position: absolute; left: 4px; top: 3px; width: 8px; height: 8px; border-radius: 4px; background: var(--accent-1); transform: scale(0); transition: transform 0.2s; }
+  .option.selected input::after { transform: scale(1); }
+  .option-label { font-size: 15px; font-weight: 600; color: var(--text); }
+  .option-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; display: block; }
+
+  .nav { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .btn { padding: 12px 28px; border-radius: 8px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--accent-1); color: #000; }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover:not(:disabled) { border-color: var(--text); }
+  .btn-secondary { background: var(--accent-2); color: #fff; }
+  .btn-secondary:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+  .hidden { display: none; }
+
+  .progress { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; margin: 24px 0; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--accent-1); border-radius: 2px; transition: width 0.3s ease; width: 0%; }
+
+  .result { background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; margin-top: 32px; }
+  .result h2 { font-size: 22px; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+  .archetype-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--accent-1); color: #000; border-radius: 20px; font-weight: 700; font-size: 14px; margin-bottom: 24px; }
+  .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 24px 0; }
+  .stack-item { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .stack-item h4 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 8px; }
+  .stack-item p { font-size: 14px; color: var(--text); }
+  .keywords { margin: 20px 0; }
+  .keywords span { display: inline-block; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-size: 12px; margin-right: 8px; margin-bottom: 6px; color: var(--text-muted); }
+  .contract-preview { margin-top: 24px; }
+  .contract-preview h4 { font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+  pre { background: #000; border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-size: 12px; overflow-x: auto; color: var(--text-muted); }
+  .copy-btn { margin-top: 12px; padding: 8px 16px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>UI Forge &mdash; Archetype Classifier</h1>
+  <p class="subtitle">For non-technical users: answer a few questions to lock your UI direction before any code is written.</p>
+</header>
+
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- Step 1: Intro -->
+<div class="step active" id="step1">
+  <div class="intro">
+    <p><strong>Why this matters:</strong> Vague prompts like "make it cool" produce generic AI slop. Classifying your project into an archetype locks in a proven stack, palette, and motion language so the result feels authored by a design studio.</p>
+    <ul>
+      <li><strong>6 archetypes</strong> — each with a locked open-source stack</li>
+      <li><strong>Anti-slop guardrails</strong> baked into every choice</li>
+      <li><strong>Outputs a design-contract.md</strong> you can hand to the builder</li>
+    </ul>
+  </div>
+  <div class="nav">
+    <button class="btn btn-primary" onclick="goTo(2)">Start Classifying &rarr;</button>
+  </div>
+</div>
+
+<!-- Step 2: Vibe -->
+<div class="step" id="step2">
+  <div class="question">
+    <h2>1. What's the vibe / feeling?</h2>
+    <p>Pick the one that best matches what you want.</p>
+    <div class="options">
+      <label class="option" onclick="select(this, 'vibe', 'premium')">
+        <input type="radio" name="vibe" value="premium">
+        <div><span class="option-label">Premium &amp; polished</span><span class="option-desc">Like Apple — smooth, cinematic, high-end product feel</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'vibe', 'lusion')">
+        <input type="radio" name="vibe" value="lusion">
+        <div><span class="option-label">3D interactive narrative</span><span class="option-desc">Like lusion.co — WebGL, morphing geometry, real-time 3D storytelling</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'vibe', 'funky')">
+        <input type="radio" name="vibe" value="funky">
+        <div><span class="option-label">Funky &amp; bold</span><span class="option-desc">Experimental, animated, bento grids, shimmers, marquees</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'vibe', 'classy')">
+        <input type="radio" name="vibe" value="classy">
+        <div><span class="option-label">Classy &amp; editorial</span><span class="option-desc">Luxury, fashion, magazine, generous whitespace, serif typography</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'vibe', 'saas')">
+        <input type="radio" name="vibe" value="saas">
+        <div><span class="option-label">Dense SaaS / dev tool</span><span class="option-desc">Dashboard, admin panel, developer tool, high information density</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'vibe', 'athletic')">
+        <input type="radio" name="vibe" value="athletic">
+        <div><span class="option-label">Athletic / consumer</span><span class="option-desc">Fitness, energy, volt-lime accents, bento telemetry, 3D anatomy</span></div>
+      </label>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn btn-outline" onclick="goTo(1)">Back</button>
+    <button class="btn btn-primary" onclick="nextStep(2, 'vibe')" id="btn2" disabled>Next &rarr;</button>
+  </div>
+</div>
+
+<!-- Step 3: Purpose -->
+<div class="step" id="step3">
+  <div class="question">
+    <h2>2. What is the website for?</h2>
+    <p>What's the main purpose?</p>
+    <div class="options">
+      <label class="option" onclick="select(this, 'purpose', 'product-launch')">
+        <input type="radio" name="purpose" value="product-launch">
+        <div><span class="option-label">Product launch</span><span class="option-desc">Showcase a single product (phone, laptop, sneaker, etc.)</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'purpose', 'portfolio')">
+        <input type="radio" name="purpose" value="portfolio">
+        <div><span class="option-label">Portfolio / showcase</span><span class="option-desc">Creative work, agency, personal brand</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'purpose', 'saas')">
+        <input type="radio" name="purpose" value="saas">
+        <div><span class="option-label">SaaS / dashboard</span><span class="option-desc">Software product, admin panel, data-heavy tool</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'purpose', 'editorial')">
+        <input type="radio" name="purpose" value="editorial">
+        <div><span class="option-label">Editorial / story</span><span class="option-desc">Magazine, long-form narrative, brand story</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'purpose', 'fitness')">
+        <input type="radio" name="purpose" value="fitness">
+        <div><span class="option-label">Fitness / consumer app</span><span class="option-desc">Workout tracker, health, athletic brand</span></div>
+      </label>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn btn-outline" onclick="goTo(2)">Back</button>
+    <button class="btn btn-primary" onclick="nextStep(3, 'purpose')" id="btn3" disabled>Next &rarr;</button>
+  </div>
+</div>
+
+<!-- Step 4: 3D or 2D -->
+<div class="step" id="step4">
+  <div class="question">
+    <h2>3. 3D or 2D?</h2>
+    <p>Do you want interactive 3D models, or a polished 2D site?</p>
+    <div class="options">
+      <label class="option" onclick="select(this, 'dimension', '3d')">
+        <input type="radio" name="dimension" value="3d">
+        <div><span class="option-label">Interactive 3D</span><span class="option-desc">Three.js / React Three Fiber, orbitable models, WebGL shaders</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'dimension', '2d')">
+        <input type="radio" name="dimension" value="2d">
+        <div><span class="option-label">Polished 2D</span><span class="option-desc">CSS animations, Framer Motion, smooth scroll, no WebGL</span></div>
+      </label>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn btn-outline" onclick="goTo(3)">Back</button>
+    <button class="btn btn-primary" onclick="nextStep(4, 'dimension')" id="btn4" disabled>Next &rarr;</button>
+  </div>
+</div>
+
+<!-- Step 5: Industry / Domain -->
+<div class="step" id="step5">
+  <div class="question">
+    <h2>4. Industry or domain?</h2>
+    <p>This drives the color palette and visual language.</p>
+    <div class="options">
+      <label class="option" onclick="select(this, 'domain', 'tech')">
+        <input type="radio" name="domain" value="tech">
+        <div><span class="option-label">Technology / software</span><span class="option-desc">Slate, obsidian, single accent, clean developer aesthetic</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'domain', 'fashion')">
+        <input type="radio" name="domain" value="fashion">
+        <div><span class="option-label">Fashion / luxury</span><span class="option-desc">Cream, ink, gold/copper accent, editorial serif</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'domain', 'fitness')">
+        <input type="radio" name="domain" value='fitness'>
+        <div><span class="option-label">Fitness / athletic</span><span class="option-desc">Matte black, volt lime, chalk dark/light, energetic</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'domain', 'finance')">
+        <input type="radio" name="domain" value="finance">
+        <div><span class="option-label">Finance / fintech</span><span class="option-desc">Deep navy, trust blue, hairline borders, data-dense</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'domain', 'food')">
+        <input type="radio" name="domain" value="food">
+        <div><span class="option-label">Food / beverage</span><span class="option-desc">Warm tones, appetite appeal, organic shapes</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'domain', 'other')">
+        <input type="radio" name="domain" value="other">
+        <div><span class="option-label">Other / not sure</span><span class="option-desc">We'll pick a neutral palette</span></div>
+      </label>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn btn-outline" onclick="goTo(4)">Back</button>
+    <button class="btn btn-primary" onclick="nextStep(5, 'domain')" id="btn5" disabled>Next &rarr;</button>
+  </div>
+</div>
+
+<!-- Step 6: Theme -->
+<div class="step" id="step6">
+  <div class="question">
+    <h2>5. Dark or light mode?</h2>
+    <p>Which theme should the site use?</p>
+    <div class="options">
+      <label class="option" onclick="select(this, 'theme', 'dark')">
+        <input type="radio" name="theme" value="dark">
+        <div><span class="option-label">Dark mode</span><span class="option-desc">Dark ground, elevated surfaces, premium feel</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'theme', 'light')">
+        <input type="radio" name="theme" value="light">
+        <div><span class="option-label">Light mode</span><span class="option-desc">Light ground, clean, editorial, readable</span></div>
+      </label>
+      <label class="option" onclick="select(this, 'theme', 'both')">
+        <input type="radio" name="theme" value="both">
+        <div><span class="option-label">Both (toggle)</span><span class="option-desc">User can switch between dark and light</span></div>
+      </label>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn btn-outline" onclick="goTo(5)">Back</button>
+    <button class="btn btn-primary" onclick="nextStep(6, 'theme')" id="btn6" disabled>See Result &rarr;</button>
+  </div>
+</div>
+
+<!-- Step 7: Result -->
+<div class="step" id="step7">
+  <div class="result" id="resultContent">
+    <div class="archetype-badge" id="badge"></div>
+    <h2 id="resultTitle">Recommended Archetype</h2>
+    <p id="resultDesc" style="color: var(--text-muted); margin-bottom: 24px;"></p>
+    <div class="keywords" id="resultKeywords"></p>
+    <div class="stack-grid" id="stackGrid"></div>
+    <div class="contract-preview">
+      <h4>Generated design-contract.md starter</h4>
+      <pre id="contractPreview"></pre>
+      <button class="btn btn-secondary copy-btn" onclick="copyContract()">Copy to clipboard</button>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn btn-outline" onclick="goTo(6)">Back</button>
+    <button class="btn btn-primary" onclick="location.reload()">Start Over</button>
+  </div>
+</div>
+
+<script>
+const ARCHETYPES = {
+  premium: {
+    title: 'Premium Product Launch',
+    desc: 'Apple-style smooth scroll, cinematic 3D product reveals, single-message-at-a-time focus.',
+    keywords: ['apple', 'premium', 'launch', 'product', 'smooth'],
+    stack: [
+      { label: 'Framework', val: 'React + Vite' },
+      { label: 'Styling', val: 'Tailwind CSS v4' },
+      { label: '3D', val: 'Three.js + R3F + Drei' },
+      { label: 'Motion', val: 'GSAP ScrollTrigger + Lenis' },
+      { label: 'State', val: 'Zustand' },
+    ],
+    palette: 'Matte obsidian + single accent + washi ivory',
+    motion: 'Pin + scrub scroll, frame-sequence canvas, physics-based easing',
+    contract: `# Design Contract — Premium Product Launch\n\n## 1. Aesthetic Anchor & Palette\n| Token | Role | Value |\n| --ground | Primary ground | #0b0c10 |\n| --elevated | Elevated surface | #14161f |\n| --border | Hairline border | #2a2e3a |\n| --accent-1 | Primary accent | #00d9a5 |\n\nPalette rationale: Matte obsidian + volt lime. No generic purple/neon gradients.\n\n## 2. Typography Pairing\n| Role | Font |\n| Display | Space Grotesk |\n| UI Sans | Inter |\n| Tabular Mono | JetBrains Mono (tnum) |\n\n## 3. Stack\nReact + Tailwind v4 + Three.js + R3F + Drei + GSAP ScrollTrigger + Lenis + Zustand\n\n## 4. Anti-Slop Guardrails\n- No generic purple/neon gradients\n- Real contrast & surface stepping\n- Tabular numerals on metrics\n- Every control functional\n- Local .glb assets with attribution\n- prefers-reduced-motion respected\n`
+  },
+  lusion: {
+    title: 'Lusion-Style 3D Narrative',
+    desc: 'Real-time WebGL storytelling with morphing geometry, domain-warped shaders, and a mutable motion store synced to scroll.',
+    keywords: ['lusion', '3d', 'narrative', 'webgl', 'morphing', 'interactive'],
+    stack: [
+      { label: 'Framework', val: 'React + Vite' },
+      { label: 'Styling', val: 'Tailwind CSS v4' },
+      { label: '3D Engine', val: 'Three.js + R3F + Drei' },
+      { label: 'Shaders', val: 'Custom GLSL (domain-warped)' },
+      { label: 'Motion', val: 'GSAP + Lenis + useFrame' },
+      { label: 'Animation', val: 'Theatre.js (keyframe)' },
+    ],
+    palette: 'Deep ink + metallics + smooth dark↔light inversion',
+    motion: 'Mutable motion store in useFrame, vertex-displaced ribbons, GPU particles, clip-path shutter transitions',
+    contract: `# Design Contract — Lusion-Style 3D Narrative\n\n## 1. Aesthetic Anchor & Palette\n| Token | Role | Value |\n| --ground | Primary ground | #0a0a0f |\n| --elevated | Elevated surface | #14141e |\n| --border | Hairline border | #2a2a3a |\n| --accent-1 | Primary accent | #ff6b6b |\n\nPalette rationale: Deep ink + domain-warped shader metallics. No neon slop.\n\n## 2. Typography Pairing\n| Role | Font |\n| Display | Cormorant Garamond |\n| UI Sans | Inter |\n| Tabular Mono | JetBrains Mono (tnum) |\n\n## 3. Stack\nReact + Tailwind v4 + Three.js + R3F + Drei + Custom GLSL + GSAP + Lenis + Theatre.js\n\n## 4. Anti-Slop Guardrails\n- Procedural Lightformer studio (no external HDR CDNs)\n- Local .glb under public/models/ with attribution\n- Dark↔light theme inversion via uLightMix\n- prefers-reduced-motion respected\n`
+  },
+  funky: {
+    title: 'Funky Marketing Landing',
+    desc: 'Experimental, animated marketing site with bento grids, shimmers, marquees, and magnetic cursors.',
+    keywords: ['funky', 'bold', 'animated', 'bento', 'shimmer', 'marquee'],
+    stack: [
+      { label: 'Framework', val: 'React + Vite' },
+      { label: 'Styling', val: 'Tailwind CSS' },
+      { label: 'Components', val: 'Aceternity UI + Magic UI' },
+      { label: 'Motion', val: 'Framer Motion (layoutId)' },
+      { label: 'Background', val: 'shadergradient (moving 3D gradients)' },
+    ],
+    palette: 'Saturated intentional accents (not generic purple)',
+    motion: 'Shared-element transitions, magnetic cursor, shimmer heroes, marquee tickers',
+    contract: `# Design Contract — Funky Marketing Landing\n\n## 1. Aesthetic Anchor & Palette\n| Token | Role | Value |\n| --ground | Primary ground | #0a0a0a |\n| --elevated | Elevated surface | #1a1a1a |\n| --border | Hairline border | #333 |\n| --accent-1 | Primary accent | #ff0055 |\n| --accent-2 | Secondary accent | #00d9ff |\n\nPalette rationale: Bold intentional accents. Avoid default violet-to-cyan.\n\n## 2. Typography Pairing\n| Role | Font |\n| Display | Space Grotesk |\n| UI Sans | Inter |\n| Tabular Mono | JetBrains Mono (tnum) |\n\n## 3. Stack\nReact + Tailwind + Framer Motion + Aceternity UI + Magic UI + shadergradient\n\n## 4. Anti-Slop Guardrails\n- No neon drop-shadows on every card\n- Every animated element has a purpose\n- prefers-reduced-motion respected\n`
+  },
+  classy: {
+    title: 'Classy Editorial Luxury',
+    desc: 'Restrained, luxury editorial site with generous whitespace, serif display type, and micro-interactions.',
+    keywords: ['classy', 'editorial', 'luxury', 'fashion', 'magazine'],
+    stack: [
+      { label: 'Framework', val: 'React + Vite' },
+      { label: 'Styling', val: 'Tailwind CSS v4' },
+      { label: 'Motion', val: 'Framer Motion' },
+      { label: 'Components', val: 'Radix UI' },
+      { label: 'Icons', val: 'Lucide / Phosphor' },
+    ],
+    palette: 'Cream + ink + gold/copper accent',
+    motion: 'Restrained fade-in scroll reveals, purposeful micro-interactions',
+    contract: `# Design Contract — Classy Editorial Luxury\n\n## 1. Aesthetic Anchor & Palette\n| Token | Role | Value |\n| --ground | Primary ground | #faf9f6 |\n| --elevated | Elevated surface | #ffffff |\n| --border | Hairline border | #e5e5e5 |\n| --accent-1 | Primary accent | #b5892d |\n\nPalette rationale: Warm alabaster + ink + copper. No neon slop.\n\n## 2. Typography Pairing\n| Role | Font |\n| Display | Cormorant Garamond |\n| UI Sans | Inter |\n| Tabular Mono | JetBrains Mono (tnum) |\n\n## 3. Stack\nReact + Tailwind v4 + Framer Motion + Radix UI + Lucide\n\n## 4. Anti-Slop Guardrails\n- Restrained animation (no bouncing)\n- Generous negative space\n- Tabular numerals on metrics\n- prefers-reduced-motion respected\n`
+  },
+  saas: {
+    title: 'Dense SaaS / Dev Tool',
+    desc: 'High-density productivity interface with keyboard-first navigation, split panes, and URL-synced filters.',
+    keywords: ['saas', 'dashboard', 'developer', 'admin', 'dense'],
+    stack: [
+      { label: 'Framework', val: 'React + Vite / Next.js' },
+      { label: 'Styling', val: 'Tailwind CSS v4' },
+      { label: 'Components', val: 'shadcn/ui (Radix)' },
+      { label: 'Icons', val: 'Lucide / Phosphor' },
+      { label: 'Charts', val: 'Recharts / Native SVG' },
+      { label: 'Fonts', val: 'Geist / JetBrains Mono' },
+    ],
+    palette: 'Slate + hairline borders + single accent',
+    motion: 'Instant optimistic updates, URL-synced filters, keyboard-first ⌘K',
+    contract: `# Design Contract — Dense SaaS / Dev Tool\n\n## 1. Aesthetic Anchor & Palette\n| Token | Role | Value |\n| --ground | Primary ground | #0f172a |\n| --elevated | Elevated surface | #1e293b |\n| --border | Hairline border | #334155 |\n| --accent-1 | Primary accent | #3b82f6 |\n\nPalette rationale: Slate + ink. No generic purple/neon gradients.\n\n## 2. Typography Pairing\n| Role | Font |\n| Display | Geist |\n| UI Sans | Geist |\n| Tabular Mono | JetBrains Mono (tnum) |\n\n## 3. Stack\nReact + Tailwind v4 + shadcn/ui (Radix) + TanStack Table + Lucide + Geist\n\n## 4. Anti-Slop Guardrails\n- Keyboard-first ⌘K command palette\n- URL-synced filter state\n- Instant optimistic updates\n- prefers-reduced-motion settlement\n`
+  },
+  athletic: {
+    title: 'Athletic / Consumer Bento',
+    desc: 'Fitness or consumer product UI with bento telemetry, color-coded readiness pills, and open-source 3D anatomy.',
+    keywords: ['athletic', 'fitness', 'consumer', 'bento', 'telemetry'],
+    stack: [
+      { label: 'Framework', val: 'React + Vite' },
+      { label: 'Styling', val: 'Tailwind CSS v4' },
+      { label: 'Motion', val: 'framer-motion (layoutId)' },
+      { label: 'Components', val: 'Radix UI' },
+      { label: '3D', val: 'Open-source .glb (BodyParts3D)' },
+    ],
+    palette: 'Matte black + volt lime + chalk dark/light',
+    motion: 'Spring indicator pill, live telemetry bar, color-coded readiness pills',
+    contract: `# Design Contract — Athletic / Consumer Bento\n\n## 1. Aesthetic Anchor & Palette\n| Token | Role | Value |\n| --ground | Primary ground | #0a0a0a |\n| --elevated | Elevated surface | #141414 |\n| --border | Hairline border | #2a2a2a |\n| --accent-1 | Primary accent | #00d92b |\n\nPalette rationale: Matte black + volt lime for athletics. Chalk dark/light toggle.\n\n## 2. Typography Pairing\n| Role | Font |\n| Display | Space Grotesk |\n| UI Sans | Inter |\n| Tabular Mono | JetBrains Mono (tnum) |\n\n## 3. Stack\nTailwind v4 + framer-motion layoutId + Radix UI + open-source .glb\n\n## 4. Anti-Slop Guardrails\n- No neon slop gradients\n- Real working telemetry (no fake charts)\n- Local .glb assets with attribution\n- prefers-reduced-motion respected\n`
+  },
+};
+
+const STEP_ORDER = [1, 2, 3, 4, 5, 6, 7];
+const ANSWERS = {};
+
+function goTo(step) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById(`step${step}`).classList.add('active');
+  updateProgress(step);
+  window.scrollTo(0, 0);
+}
+
+function select(el, key, value) {
+  // Deselect siblings
+  const parent = el.closest('.options');
+  parent.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  parent.querySelector('input').checked = true;
+  ANSWERS[key] = value;
+  // Enable next button
+  const btnId = `btn${Object.keys(ANSWERS).length + 1}`;
+  const btn = document.getElementById(btnId);
+  if (btn) btn.disabled = false;
+}
+
+function nextStep(step, key) {
+  if (!ANSWERS[key]) return;
+  goTo(step + 1);
+  if (step === 6) renderResult();
+}
+
+function updateProgress(step) {
+  const pct = ((step - 1) / 6) * 100;
+  document.getElementById('progressBar').style.width = `${pct}%`;
+}
+
+function renderResult() {
+  const vibe = ANSWERS.vibe || 'premium';
+  const arch = ARCHETYPES[vibe];
+  document.getElementById('badge').textContent = arch.title;
+  document.getElementById('resultTitle').textContent = arch.title;
+  document.getElementById('resultDesc').textContent = arch.desc;
+
+  const kwEl = document.getElementById('resultKeywords');
+  kwEl.innerHTML = arch.keywords.map(k => `<span>${k}</span>`).join('');
+
+  const stackEl = document.getElementById('stackGrid');
+  stackEl.innerHTML = arch.stack.map(s => `
+    <div class="stack-item">
+      <h4>${s.label}</h4>
+      <p>${s.val}</p>
+    </div>
+  `).join('');
+
+  // Build contract with theme/domain notes
+  let contract = arch.contract;
+  contract += `\n## Theme\n${ANSWERS.theme === 'both' ? 'Dark + light mode toggle (uLightMix inversion)' : ANSWERS.theme === 'dark' ? 'Dark mode only' : 'Light mode only'}\n`;
+  contract += `\n## Domain Palette Note\n${ANSWERS.domain === 'other' ? 'Neutral palette selected.' : 'Palette tuned for ' + ANSWERS.domain + ' domain.'}\n`;
+  contract += `\n## References Sampled\nSelect 1-3 from ui-inspiration-dataset.md Part B matching this archetype.\n`;
+
+  document.getElementById('contractPreview').textContent = contract;
+}
+
+function copyContract() {
+  const text = document.getElementById('contractPreview').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    const original = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = original, 1500);
+  });
+}
+</script>
+
+</body>
+</html>

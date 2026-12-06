@@ -31,12 +31,16 @@ Follow these five phases in order. Keep context lean by reading the linked `refe
 4. **Mandatory Figma Guardrail**: Whenever calling Figma MCP tools (`use_figma`, `get_design_context`, `create_new_file`, `generate_diagram`, etc.), load the corresponding mandatory `figma-*` prerequisite skill first.
 
 ### Phase 1 — Design Brief & Open-Source Toolkit Selection
-1. Read [references/open-source-toolkits.md](./references/open-source-toolkits.md) and [references/quality-and-blueprints.md](./references/quality-and-blueprints.md).
-2. Distill the user's description into a concise **Design Contract** (`design-contract.md` in the artifact directory or project docs):
+1. Read [references/open-source-toolkits.md](./references/open-source-toolkits.md), [references/ui-inspiration-dataset.md](./references/ui-inspiration-dataset.md), and [references/quality-and-blueprints.md](./references/quality-and-blueprints.md).
+2. **Classify the user's prompt into an archetype** (§4 of quality-and-blueprints.md): Premium Product Launch, Lusion-Style 3D Narrative, Funky Marketing Landing, Classy Editorial Luxury, Dense SaaS / Dev Tool, or Athletic / Consumer Bento. If the prompt is too vague, ask the clarifying questions (§5) before proceeding.
+3. Pick 1–3 reference entries from the UI Inspiration Dataset (Part B) matching the archetype, and sample their motion, layout, palette, and 3D treatment.
+4. Distill into a concise **Design Contract** (`design-contract.md`):
    - **Aesthetic Anchor & Palette**: 1 primary ground, 1 elevated surface, 1 crisp border token, 1–2 intentional accents (explicitly avoiding generic purple/neon AI-slop gradients).
    - **Typography Pairing**: Display + UI Sans + Tabular Monospace (`tnum`) from Fontsource / Google Fonts.
    - **Interactive Surface Map**: Views, sub-pages, stateful interactions, micro-animations, and (if requested) 3D WebGL shaders/models.
    - **Selected UI Forge Stack**: Exact open-source libraries picked for components, styling, motion, icons, charts, and 3D.
+   - **References sampled**: List the Part B reference IDs used.
+5. **Mandatory Anti-Slop Preflight**: Run `node scripts/anti-slop-preflight.mjs`. It must exit 0 before any code is generated. If it fails, revise `design-contract.md` and re-run.
 
 ### Phase 2 — Assign Specialist Subagents
 Read [references/subagent-orchestration.md](./references/subagent-orchestration.md), then define and invoke specialist subagents with **non-overlapping file scopes**:
@@ -53,14 +57,20 @@ Read [references/subagent-orchestration.md](./references/subagent-orchestration.
 
 ### Phase 3 — Build Verification & Visual Vibe Check
 1. Run typecheck (`tsc --noEmit` or `tsc -b`) and production build (`npm run build`) and confirm **0 errors**.
-2. Start the local dev server and invoke the `browser` subagent (`Model: "flash"`) to:
+2. Re-run `node scripts/anti-slop-preflight.mjs` against the built artifact to confirm no slop patterns leaked into the code.
+3. Start the local dev server and invoke the `browser` subagent (`Model: "flash"`) to:
    - Verify **0 console errors** and **0 broken network/asset requests**.
    - Exercise interactive controls (filters, modals, sliders, hover states, transitions, 3D orbit/animations).
    - Inspect screenshots for header/footer overlap, fold framing, contrast, and visual polish.
-3. Fix any visual defects found in QA, re-verify the build, and present the live preview URL and file links to the user.
+   - Score the UI against the **Anti-Slop Scorecard** (§2 of quality-and-blueprints.md); must score **≥85/100**.
+4. Fix any visual defects found in QA, re-verify the build, and present the live preview URL and file links to the user.
 
 ## References & Helpers
 - **MCP Setup & Preflight**: [references/mcp-connections.md](./references/mcp-connections.md) · [scripts/check_mcp_connections.mjs](./scripts/check_mcp_connections.mjs)
 - **Curated Open-Source UI Toolkits**: [references/open-source-toolkits.md](./references/open-source-toolkits.md)
+- **UI Inspiration Dataset (prompt → reference combos)**: [references/ui-inspiration-dataset.md](./references/ui-inspiration-dataset.md)
 - **Subagent Prompts & Handoff Contracts**: [references/subagent-orchestration.md](./references/subagent-orchestration.md)
 - **Anti-AI-Slop Rubric & 2D/3D Blueprints**: [references/quality-and-blueprints.md](./references/quality-and-blueprints.md)
+- **Anti-Slop Preflight Gate**: [scripts/anti-slop-preflight.mjs](./scripts/anti-slop-preflight.mjs) (mandatory before build)
+- **Slop Score Dashboard**: [scripts/slop-score-dashboard.html](./scripts/slop-score-dashboard.html) (visual scorecard, open in browser)
+- **Archetype Classifier**: [scripts/archetype-classifier.html](./scripts/archetype-classifier.html) (interactive questionnaire for non-technical users)
