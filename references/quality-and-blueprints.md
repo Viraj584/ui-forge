@@ -19,6 +19,8 @@ Run `node scripts/anti-slop-preflight.mjs` **before** any code is generated. It 
 | 7 | **Motion Has Purpose** | Everything bounces, spins, or fades on load; no easing discipline | Physics-based timing (100ms hover ease-out, 350ms page transition ease-in-out); `prefers-reduced-motion` respected |
 | 8 | **Reference-Driven** | UI invented from scratch with no real-world reference | At least 1–3 references from `ui-inspiration-dataset.md` Part B recorded in `design-contract.md` |
 | 9 | **Text Animation Discipline & Accessibility** | Every heading animates on load, stacked treatments (RGB glitch + gradient flow + 3D extrude), split text invisible to assistive tech, motion forced under reduced-motion | One hero effect + at most two micro/scroll effects per viewport; semantic text keeps an `aria-label` parent with `aria-hidden` split spans; `prefers-reduced-motion` renders the static fallback |
+| 10 | **Design Laws & Color System Discipline** | Palettes invented ad hoc, accents chosen by vibe, controls below 44px, feedback slower than 400ms, arbitrary spacing/type, ignored WCAG contrast or 60-30-10 balance | Palette locked to a verified Sanzo Wada `SW-###` combination or named curated system with measured contrast; Fitts ≥44×44 CSS px, Doherty <400ms, Hick/Miller chunking, 8pt grid, 45–75ch measure, 60-30-10 area budget, Gestalt grouping checked at narrow widths |
+| 11 | **10-Direction Proposal Before Build** | Jumping straight into one layout or writing code, assuming the first idea is the brief, presenting three near-duplicates, silent selection | At least 10 genuinely distinct directions, each with layout paradigm, `SW-###`/curated palette, typography, `TA-*`/`FX-*`/`MD-*`, governing laws, GitHub stack and trade-off; present all options, then wait for explicit selection, remix, or modifications before locking `design-contract.md` or generating code |
 
 ---
 
@@ -79,13 +81,29 @@ When a user gives a plain-English prompt, classify it into one of these archetyp
 
 Text animation IDs mirror the pairing matrix in [`text-animations.md`](./text-animations.md). Choose one candidate per occupied slot and stay within the budget: one hero effect, at most two micro/scroll effects per viewport.
 
+**Archetype → color system, spatial effect and motion pairings.** Choose one `SW-###` (verify against [`data/sanzo-wada-348.json`](./data/sanzo-wada-348.json)) or a named curated system from [`color-systems.md`](./color-systems.md), then one signature `FX-*` per viewport and the `MD-*` choreography from their registries. These are starting points; the 10-direction gate must still produce genuinely different options.
+
+| Archetype | Color system (`SW-###` / curated) | Signature `FX-*` | Signature `MD-*` | Design-law focus |
+|:---|:---|:---|:---|:---|
+| **Premium Product Launch** | `SW-002` Yellow Orange + Dark Tyrian Blue, derived obsidian/ivory ground (or Dieter Rams / Braun precision) | `FX-22` exploded view, `FX-31` stacking card deck, `FX-15` genie scroll | `MD-01` zoom through, `MD-09` parallax, `MD-06` mask transition | Von Restorff (one primary CTA), Doherty, 60-30-10 |
+| **Lusion-Style 3D Narrative** | `SW-286` Burnt Sienna / Orange Yellow / Peacock Blue / Violet Blue, or `SW-211` | `FX-28` ribbon wave, `FX-34` domain-warped shader, `FX-10` walkthrough zoom | `MD-01` zoom through, `MD-09` parallax, `MD-23` capped stagger | Figure-ground, Doherty, live reduced-motion fallback |
+| **Funky Marketing Landing** | `SW-276` Eosine Pink / Seashell Pink / Yellow Green / Black, or `SW-141` | `FX-25` metaball cluster, `FX-32` editorial fan-spread, `FX-23` curtain wipe | `MD-02` pop in, `MD-03` liquid transition, `MD-18` overshoot | Hick (group commands), Von Restorff, Fitts |
+| **Classy Editorial Luxury** | `SW-126` Ivory Buff / Yellow Ocher / Deep Lyons Blue, or `SW-016` / `SW-101` | `FX-08` book flip, `FX-04` record wall, `FX-18` clip-path reveal | `MD-17` line draw, `MD-19` light sweep, `MD-23` capped stagger | Optimal measure (45–75ch), proximity, WCAG AAA |
+| **Dense SaaS / Dev Tool** | `SW-281` Pale Lemon Yellow / Benzol Green / Cobalt Green / Antwarp Blue, or `SW-006` | `FX-29` infinite canvas, `FX-21` magnetic dock, `FX-35` bento spotlight border | `MD-27` skeleton settle, `MD-29` focus glide, `MD-28` accordion spring | Fitts ≥44px, Doherty <400ms, Hick/Miller chunking, Jakob |
+| **Athletic / Consumer Bento** | `SW-046` Orange + Black, or `SW-326`, with chalk-light inversion | `FX-13` object momentum, `FX-35` bento spotlight, `FX-22` exploded view | `MD-18` overshoot, `MD-24` rubber-band, `MD-26` scroll-velocity skew | Fitts thumb reach, Goal-Gradient, Doherty, 60-30-10 |
+
+Effect IDs mirror [`visual-effects.md`](./visual-effects.md); motion IDs mirror [`motion-design.md`](./motion-design.md). Open [`../scripts/design-atlas.html`](../scripts/design-atlas.html) to compare color, effect, and motion candidates visually.
+
 **How to use (Phase 1):**
-1. Read user prompt → match keywords to archetype above
-2. If no archetype fits, ask the user clarifying questions (see §5)
-3. Lock the archetype's stack + palette + motion in `design-contract.md`
-4. Pick 1–3 references from Part B matching the archetype
-5. Record hero/scroll/micro `TA-*` IDs plus reduced-motion fallbacks in `design-contract.md` §2.5
-6. Run anti-slop preflight → build → QA
+1. Read the prompt and classify it against the archetype table above.
+2. If no archetype fits or the brief is vague, ask the clarifying questions (see §5).
+3. Read `direction-proposals.md`, `color-systems.md`, `visual-effects.md`, `motion-design.md`, and `design-laws.md`.
+4. Run the **mandatory 10-direction proposal gate**: present at least 10 genuinely distinct directions using the ten lenses, each with layout, `SW-###`/curated palette, typography, `TA-*`, `FX-*`, `MD-*`, governing laws, stack, and trade-off.
+5. **Wait for explicit user selection, remix, or modifications.** Do not lock the contract or build while the decision is pending.
+6. Lock the approved archetype/direction and modifications in `design-contract.md`, including palette tokens, effect and motion budgets, and measurable Design Laws thresholds.
+7. Pick 1–3 references from Part B matching the approved direction.
+8. Record hero/scroll/micro `TA-*` IDs plus reduced-motion fallbacks in `design-contract.md` §2.5, `FX-*` in §2.6, and `MD-*` in §2.7.
+9. Run anti-slop preflight → build → QA.
 
 ---
 
@@ -105,6 +123,6 @@ Record answers in `design-contract.md` under "Aesthetic Anchor & Palette" and "A
 
 ## How this feeds ui-forge (updated)
 
-1. **Phase 1 (Design Brief):** Classify prompt → lock archetype → pick 1–3 references from dataset → write `design-contract.md` → run `node scripts/anti-slop-preflight.mjs` (must pass).
-2. **Phase 2 (Subagents):** `ui-forge-foundation` scaffolds tokens/motion plus accessible kinetic-text primitives; `ui-forge-feature` builds pages + Three.js/R3F scenes and applies the chosen `TA-*` treatments using the locked archetype stack.
-3. **Phase 3 (QA):** `browser` subagent checks 0 console errors, broken assets, anti-slop scorecard ≥85, and motion/3D match references.
+1. **Phase 1 (Design Brief):** Classify prompt → run the mandatory 10-direction proposal gate with `SW-###`/curated palettes, `TA-*`/`FX-*`/`MD-*`, and design laws → wait for the user's selection/remix → lock `design-contract.md` → run `node scripts/anti-slop-preflight.mjs /absolute/path/to/project/design-contract.md` (must pass).
+2. **Phase 2 (Subagents):** `ui-forge-foundation` implements the locked palette tokens, motion physics, `FX-*` hosts/fallbacks, and accessible kinetic-text primitives; `ui-forge-feature` builds pages + Three.js/R3F scenes and applies the chosen `FX-*`/`MD-*`/`TA-*` treatments within budget.
+3. **Phase 3 (QA):** `browser` subagent checks 0 console errors, broken assets, anti-slop scorecard ≥85, effect/fallback budgets, measurable Design Laws thresholds, and motion/3D match with the approved references.
