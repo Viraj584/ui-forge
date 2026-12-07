@@ -35,13 +35,27 @@ function resolveContractPath() {
 
 const CONTRACT = resolveContractPath();
 
-const SLOP_PATTERNS = [
+const SLOP_TEXT_PATTERNS = [
   { name: 'Generic purple/neon gradient', re: /(violet|purple|neon|cyan|magenta).{0,30}(gradient|glow|drop-shadow)/i },
   { name: 'Washed-out glassmorphism blobs', re: /(backdrop-blur|glassmorphism|frosted-glass|blur-xl)/i },
   { name: 'Lorem ipsum placeholder', re: /lorem ipsum|ipsum|placeholder text|fake content/i },
+];
+
+const SLOP_LITERAL_PATTERNS = [
   { name: 'Dead/decorative button', re: /(?:<a\b[^>]*href\s*=\s*["']#["']|href\s*=\s*["']#["']|javascript:void\s*\(|onclick\s*=\s*["']alert\s*\()/i },
   { name: 'External HDR/CDN asset fragility', re: /(https?:\/\/).*(\.hdr|\.hdri|\.exr)/i },
   { name: 'Generic AI slop accent', re: /(#(6366f1|8b5cf6|a855f7|c084fc|d8b4fe)|#(06b6d4|22d3ee|67e8f9|818cf8|a5b4fc))/i },
+];
+
+const COPY_AND_AI_SLOP_PATTERNS = [
+  {
+    name: 'AI marketing buzzword slop',
+    re: /\b(supercharge|unlock the power of|revolutionize|seamless experience|delve into|elevate your workflow|next-generation synergy|cutting-edge paradigm)\b/i,
+  },
+  {
+    name: 'Generic AI purple/neon sparkle cliché',
+    re: /(purple|violet|neon).{0,25}(sparkle|✨)|(sparkle|✨).{0,25}(purple|violet|neon|gradient)/i,
+  },
 ];
 
 const REQUIRED_SECTIONS = [
@@ -57,9 +71,9 @@ const PALETTE_WARN = [
 ];
 
 function readContract() {
-  if (!fs.existsSync(CONTRACT)) {
-    console.error(`❌ No design contract found. Checked: ${CONTRACT}`);
-    console.error('   Pass a path, or run from a project containing design-contract.md.');
+  if (!fs.existsSync(CONTRACT) || !fs.statSync(CONTRACT).isFile()) {
+    console.error(`❌ No readable design contract file found. Checked: ${CONTRACT}`);
+    console.error('   Pass a file path, or run from a project containing design-contract.md.');
     console.error('   Example: node scripts/anti-slop-preflight.mjs references/design-contract.md');
     process.exit(1);
   }
@@ -67,12 +81,12 @@ function readContract() {
 }
 
 function contentForSlopScan(content) {
-  // Exclude Section 5 (Anti-AI-Slop Guardrails) cleanly through the next top-level heading or EOF.
+  // Exclude Anti-AI-Slop Guardrails section cleanly through the next top-level heading or EOF.
   const lines = content.split(/\r?\n/);
   const out = [];
   let inGuardrails = false;
   for (const line of lines) {
-    if (/^##\s+5\.\s*Anti-AI-Slop Guardrails\b/i.test(line)) {
+    if (/^##\s+(?:\d+\.\s*)?Anti-AI-Slop Guardrails\b/i.test(line)) {
       inGuardrails = true;
       continue;
     }
@@ -84,19 +98,34 @@ function contentForSlopScan(content) {
   return out.join('\n');
 }
 
-function stripNegationLines(content) {
-  // Ignore rule/prohibition lines that document what NOT to do (e.g. "never stack ...").
+function stripNegatedClauses(content) {
+  // Strip only negated/prohibition clauses (bounded by punctuation/separators) so
+  // rules like `Avoid purple gradients; do not use "supercharge"` do not false-positive,
+  // while mixed lines like `No purple — supercharge your workflow!` still catch `supercharge`.
+  const stackingProhibition = /\b(never\s+stack|no\s+slop\s+stacking|do\s+not\s+stack|avoid\s+stacking|forbidden\s+combo|prohibited)\b/i;
+  const negatedClauseRe = /\b(?:no|zero|avoid|avoiding|ban|banned|forbid|forbidden|disallow|disallowed|reject|never\s+use|do\s+not\s+use|don't\s+use)\s+[^.;|—–\n]+/gi;
+
   return content
     .split(/\r?\n/)
-    .filter((line) => !/\b(never\s+stack|no\s+slop\s+stacking|do\s+not\s+stack|avoid\s+stacking|forbidden\s+combo|prohibited)\b/i.test(line))
+    .map((line) => {
+      if (stackingProhibition.test(line)) return '';
+      return line.replace(negatedClauseRe, '');
+    })
     .join('\n');
 }
 
 function checkSlop(content) {
   const scanContent = contentForSlopScan(content);
+  const cleanScanContent = stripNegatedClauses(scanContent);
   const hits = [];
-  for (const { name, re } of SLOP_PATTERNS) {
+  for (const { name, re } of SLOP_TEXT_PATTERNS) {
+    if (re.test(cleanScanContent)) hits.push(name);
+  }
+  for (const { name, re } of SLOP_LITERAL_PATTERNS) {
     if (re.test(scanContent)) hits.push(name);
+  }
+  for (const { name, re } of COPY_AND_AI_SLOP_PATTERNS) {
+    if (re.test(cleanScanContent)) hits.push(name);
   }
   return hits;
 }
@@ -112,7 +141,7 @@ function checkPalette(content) {
 function checkKineticTypography(content) {
   const issues = [];
   const warnings = [];
-  const scanContent = stripNegationLines(contentForSlopScan(content));
+  const scanContent = stripNegatedClauses(contentForSlopScan(content));
   const taIds = content.match(/\bTA-(?:0[1-9]|[12]\d|3[0-2])\b/g) || [];
   const mentionsTextAnimation = /\b(text[- ]animation|kinetic typography|text-animations\.md)\b/i.test(content) || taIds.length > 0;
 
@@ -164,9 +193,15 @@ function checkMemoryIds(content) {
   const validTa = new Set();
   const validFx = new Set();
   const validMd = new Set();
+  const validCr = new Set();
+  const validAi = new Set();
+  const validDs = new Set();
+  const validPc = new Set();
   const invalidIds = [];
 
-  for (const match of content.matchAll(/\b(SW|TA|FX|MD)-(\d+)\b/g)) {
+  const idScanContent = contentForSlopScan(content);
+
+  for (const match of idScanContent.matchAll(/\b(SW|TA|FX|MD|CR|AI|DS|PC)-(\d+)\b/g)) {
     const [, prefix, digits] = match;
     const id = `${prefix}-${digits}`;
     const num = Number(digits);
@@ -182,6 +217,18 @@ function checkMemoryIds(content) {
     } else if (prefix === 'MD') {
       if (digits.length === 2 && num >= 1 && num <= 34) validMd.add(id);
       else invalidIds.push(`${id} (valid: MD-01..MD-34)`);
+    } else if (prefix === 'CR') {
+      if (digits.length === 2 && num >= 1 && num <= 24) validCr.add(id);
+      else invalidIds.push(`${id} (valid: CR-01..CR-24)`);
+    } else if (prefix === 'AI') {
+      if (digits.length === 2 && num >= 1 && num <= 20) validAi.add(id);
+      else invalidIds.push(`${id} (valid: AI-01..AI-20)`);
+    } else if (prefix === 'DS') {
+      if (digits.length === 2 && num >= 1 && num <= 4) validDs.add(id);
+      else invalidIds.push(`${id} (valid: DS-01..DS-04)`);
+    } else if (prefix === 'PC') {
+      if (digits.length === 2 && num >= 1 && num <= 16) validPc.add(id);
+      else invalidIds.push(`${id} (valid: PC-01..PC-16)`);
     }
   }
 
@@ -196,12 +243,21 @@ function checkMemoryIds(content) {
       'Visual/motion effects are referenced (FX/MD IDs) but `prefers-reduced-motion` is not mentioned.',
     );
   }
+  if (validAi.has('AI-07') && !hasReducedMotion) {
+    issues.push(
+      'Progressive token stream (AI-07) is referenced but `prefers-reduced-motion` is not mentioned.',
+    );
+  }
 
   return {
     swCount: validSw.size,
     taCount: validTa.size,
     fxCount: validFx.size,
     mdCount: validMd.size,
+    crCount: validCr.size,
+    aiCount: validAi.size,
+    dsCount: validDs.size,
+    pcCount: validPc.size,
     hasReducedMotion,
     issues,
   };
@@ -277,19 +333,22 @@ function main() {
     console.log(`   ℹ️  ${warning}`);
   }
 
-  // Upgraded-memory reference recognition (Color / Text / Visual / Motion).
+  // Upgraded-memory reference recognition (Color / Text / Visual / Motion / Craft / AI-UX / Schools / Polish).
   if (memory.issues.length > 0) {
     failures++;
-    console.log('\n❌ EFFECT REDUCED-MOTION GUARDRAILS:');
+    console.log('\n❌ CATALOG ID / REDUCED-MOTION GUARDRAILS:');
     for (const issue of memory.issues) console.log(`   • ${issue}`);
-    console.log('   Add a static `prefers-reduced-motion` fallback for every referenced FX/MD effect.');
+    console.log('   Fix invalid catalog IDs and add a static `prefers-reduced-motion` fallback for referenced FX/MD/AI-07 items.');
   } else {
-    console.log('\n✅ Effect references recognized.');
+    console.log('\n✅ Catalog & effect references recognized.');
   }
-  const totalRefs = memory.swCount + kinetic.taCount + memory.fxCount + memory.mdCount;
+  const totalRefs = memory.swCount + kinetic.taCount + memory.fxCount + memory.mdCount
+    + memory.crCount + memory.aiCount + memory.dsCount + memory.pcCount;
   console.log(
     `   Detected → Color (SW-###): ${memory.swCount} · Text (TA-*): ${kinetic.taCount}`
     + ` · Visual (FX-*): ${memory.fxCount} · Motion (MD-*): ${memory.mdCount}`
+    + ` · Craft (CR-*): ${memory.crCount} · AI-UX (AI-*): ${memory.aiCount}`
+    + ` · Schools (DS-*): ${memory.dsCount} · Polish (PC-*): ${memory.pcCount}`
     + `${totalRefs === 0 ? ' (no catalog IDs referenced)' : ''}`,
   );
 

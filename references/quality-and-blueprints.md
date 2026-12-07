@@ -21,6 +21,7 @@ Run `node scripts/anti-slop-preflight.mjs` **before** any code is generated. It 
 | 9 | **Text Animation Discipline & Accessibility** | Every heading animates on load, stacked treatments (RGB glitch + gradient flow + 3D extrude), split text invisible to assistive tech, motion forced under reduced-motion | One hero effect + at most two micro/scroll effects per viewport; semantic text keeps an `aria-label` parent with `aria-hidden` split spans; `prefers-reduced-motion` renders the static fallback |
 | 10 | **Design Laws & Color System Discipline** | Palettes invented ad hoc, accents chosen by vibe, controls below 44px, feedback slower than 400ms, arbitrary spacing/type, ignored WCAG contrast or 60-30-10 balance | Palette locked to a verified Sanzo Wada `SW-###` combination or named curated system with measured contrast; Fitts ≥44×44 CSS px, Doherty <400ms, Hick/Miller chunking, 8pt grid, 45–75ch measure, 60-30-10 area budget, Gestalt grouping checked at narrow widths |
 | 11 | **10-Direction Proposal Before Build** | Jumping straight into one layout or writing code, assuming the first idea is the brief, presenting three near-duplicates, silent selection | At least 10 genuinely distinct directions, each with layout paradigm, `SW-###`/curated palette, typography, `TA-*`/`FX-*`/`MD-*`, governing laws, GitHub stack and trade-off; present all options, then wait for explicit selection, remix, or modifications before locking `design-contract.md` or generating code |
+| 12 | **Micro-Craft, Component States & Copy Unslop** | Banned AI marketing buzzwords (see `design-engineering-craft.md`), Title-Cased AI Testimonials, mechanical eyebrows above every heading (`CR-16`), 3×2 icon-in-a-chip feature grids (`CR-17`), single-colored-word headline gimmicks (`CR-20`), emoji UI icons (`CR-19`), missing loading/empty/error states, layouts that shatter on 40-char names or `999,999+` counts | Follow `CR-01`–`CR-24` and `PC-01`–`PC-16` in [`./design-engineering-craft.md`](./design-engineering-craft.md): non-linear spacing/type scales, token-only styling, complete 9-state component matrix (`CR-12`), literal verb-first copy (`PC-04`), and verified `break-ui` (`CR-13`) + zero-CLS (`CR-14`) resilience |
 
 ---
 
@@ -39,6 +40,11 @@ Score the design contract before building. **Must score ≥85 to proceed.**
 | Local 3D assets + license attribution | 10 | /10 |
 | `prefers-reduced-motion` support | 5 | /5 |
 | **Total** | **100** | **/100** |
+
+**3-Tier Quality Gate Model (`Floor` / `Reflex` / `Finish`):** Pair the scorecard with the Hallmark gate tiers in [`./conversion-and-design-review.md`](./conversion-and-design-review.md):
+- **`Floor` (Hard Fail — Never Ships):** WCAG AA contrast failures, missing `:focus-visible`, broken `prefers-reduced-motion`, mobile overflow (`320px`/`390px`), console/asset errors, dead/fake controls, or dropped `--kept` wiring on redesigns.
+- **`Reflex` (Overrulable on Record):** Default AI tells (`CR-16`–`CR-20`, generic newsletter footers, vague CTA pairs). Eliminate by default or record an explicit rationale in `design-contract.md`.
+- **`Finish` (Craft Polish):** Optical alignment, concentric radii (`CR-06`), shadow press/drag deltas (`CR-05`), display tracking (`CR-07`), and dark-mode specular hairlines (`CR-24`).
 
 ---
 
@@ -64,6 +70,15 @@ Score the design contract before building. **Must score ≥85 to proceed.**
 - **Stack**: Tailwind v4 + shadcn/ui (Radix) + Radix Colors + Lucide/Phosphor + `Geist` / `JetBrains Mono`.
 - **Patterns**: Keyboard-first command palette (`⌘K`), split master-detail panes, URL-synced filter state, instant optimistic updates, and reduced-motion (`prefers-reduced-motion`) settlement.
 
+### Blueprint D — AI-Native & Agentic Product UI
+- **Reference Patterns**: `AI-01`–`AI-20` in [`./ai-ux-patterns.md`](./ai-ux-patterns.md).
+- **Stack**: Tailwind v4 + shadcn/ui (Radix) + [prompt-kit](https://www.prompt-kit.com/) + Vercel AI SDK UI patterns + `cmdk` + `Shiki` + `Sonner` + `XYFlow` (for agent graphs).
+- **4-Layer Architecture**:
+  1. **Multimodal Prompt & Wayfinder Shell**: Auto-growing composer (`AI-04`), starter prompt chips (`AI-01`), `/` and `@` slash triggers (`AI-02`), explicit mode/effort selectors (`AI-05`), and live context/token budget meter (`AI-06`).
+  2. **Jank-Free Streaming & Transparency**: Sticky-bottom token stream with scroll-lock release and "Jump to bottom" button (`AI-07`), collapsible reasoning trace with `tabular-nums` elapsed timer (`AI-08`), structured tool-call inspector (`AI-09`), multi-step plan tracker (`AI-10`), and inline source citations (`AI-11`).
+  3. **Governance, Interruption & Recovery**: Persistent Stop control preserving partial output (`AI-13`), inline regenerate/branch variation strip (`AI-14`), human-in-the-loop approval gates before side-effect actions (`AI-15`), hunk-level diff accept/reject (`AI-16`), and specific rate-limit/retry recovery states (`AI-20`).
+  4. **Split-Pane Live Artifact Canvas**: Resizable thread + versioned artifact workspace (`AI-18`) with direct-manipulation inline selection edits (`AI-19`) and boundary-only `aria-live="polite"` status announcements.
+
 ---
 
 ## 4. Archetype Templates (for non-technical users)
@@ -78,6 +93,7 @@ When a user gives a plain-English prompt, classify it into one of these archetyp
 | **Classy Editorial Luxury** | classy, editorial, luxury, fashion, magazine | React + Tailwind v4 + Motion + Radix + Cormorant Garamond/Inter/JetBrains Mono | Cream + ink + gold/copper accent | Restrained fade-in scroll reveals, micro-interactions, generous whitespace | Hero `TA-19`/`TA-25` · Scroll `TA-04` · Micro `TA-15` |
 | **Dense SaaS / Dev Tool** | saas, dashboard, developer, admin, dense | React + Tailwind v4 + shadcn/ui (Radix) + TanStack Table + Geist/JetBrains Mono | Slate + hairline borders + single accent | Instant optimistic updates, URL-synced filters, keyboard-first `⌘K` | Hero `TA-02` · Scroll `TA-04` · Micro `TA-09`/`TA-01` |
 | **Athletic / Consumer Bento** | athletic, fitness, consumer, bento, telemetry | Tailwind v4 + framer-motion `layoutId` + Radix + open 3D `.glb` | Matte black + volt lime + chalk dark/light | Spring indicator pill, live telemetry bar, color-coded readiness pills | Hero `TA-26`/`TA-06` · Scroll `TA-12` · Micro `TA-09`/`TA-32` |
+| **AI-Native / Agentic** | ai, agent, copilot, chat, prompt, streaming, artifact, llm | React + Tailwind v4 + shadcn/ui (Radix) + prompt-kit + cmdk + Shiki + Vercel AI SDK UI | Warm paper / neutral charcoal + single non-purple focus accent (zero sparkle neon) | Jank-free streaming, collapsible traces, instant stop/branch, subtle focus glide | Hero `TA-04`/`TA-19` · Scroll `TA-11` · Micro `TA-09`/`TA-31` |
 
 Text animation IDs mirror the pairing matrix in [`text-animations.md`](./text-animations.md). Choose one candidate per occupied slot and stay within the budget: one hero effect, at most two micro/scroll effects per viewport.
 
@@ -91,6 +107,7 @@ Text animation IDs mirror the pairing matrix in [`text-animations.md`](./text-an
 | **Classy Editorial Luxury** | `SW-126` Ivory Buff / Yellow Ocher / Deep Lyons Blue, or `SW-016` / `SW-101` | `FX-08` book flip, `FX-04` record wall, `FX-18` clip-path reveal | `MD-17` line draw, `MD-19` light sweep, `MD-23` capped stagger | Optimal measure (45–75ch), proximity, WCAG AAA |
 | **Dense SaaS / Dev Tool** | `SW-281` Pale Lemon Yellow / Benzol Green / Cobalt Green / Antwarp Blue, or `SW-006` | `FX-29` infinite canvas, `FX-21` magnetic dock, `FX-35` bento spotlight border | `MD-27` skeleton settle, `MD-29` focus glide, `MD-28` accordion spring | Fitts ≥44px, Doherty <400ms, Hick/Miller chunking, Jakob |
 | **Athletic / Consumer Bento** | `SW-046` Orange + Black, or `SW-326`, with chalk-light inversion | `FX-13` object momentum, `FX-35` bento spotlight, `FX-22` exploded view | `MD-18` overshoot, `MD-24` rubber-band, `MD-26` scroll-velocity skew | Fitts thumb reach, Goal-Gradient, Doherty, 60-30-10 |
+| **AI-Native / Agentic** | `DS-02` Scandinavian warm paper, `DS-01` Nothing monochrome, or `SW-006` / `SW-281` | `FX-18` clip-path reveal, `FX-29` infinite canvas (workflow), `FX-20` agentic build (no decorative WebGL in chat logs) | `MD-27` skeleton settle, `MD-28` accordion spring, `MD-29` focus glide | Doherty <400ms, Hick/Miller chunking, `AI-07`/`AI-13`/`AI-15`/`AI-20`, WCAG AA |
 
 Effect IDs mirror [`visual-effects.md`](./visual-effects.md); motion IDs mirror [`motion-design.md`](./motion-design.md). Open [`../scripts/design-atlas.html`](../scripts/design-atlas.html) to compare color, effect, and motion candidates visually.
 
@@ -123,6 +140,6 @@ Record answers in `design-contract.md` under "Aesthetic Anchor & Palette" and "A
 
 ## How this feeds ui-forge (updated)
 
-1. **Phase 1 (Design Brief):** Classify prompt → run the mandatory 10-direction proposal gate with `SW-###`/curated palettes, `TA-*`/`FX-*`/`MD-*`, and design laws → wait for the user's selection/remix → lock `design-contract.md` → run `node scripts/anti-slop-preflight.mjs /absolute/path/to/project/design-contract.md` (must pass).
-2. **Phase 2 (Subagents):** `ui-forge-foundation` implements the locked palette tokens, motion physics, `FX-*` hosts/fallbacks, and accessible kinetic-text primitives; `ui-forge-feature` builds pages + Three.js/R3F scenes and applies the chosen `FX-*`/`MD-*`/`TA-*` treatments within budget.
-3. **Phase 3 (QA):** `browser` subagent checks 0 console errors, broken assets, anti-slop scorecard ≥85, effect/fallback budgets, measurable Design Laws thresholds, and motion/3D match with the approved references.
+1. **Phase 1 (Design Brief):** Classify prompt → run the mandatory 10-direction proposal gate with `SW-###`/curated palettes, `DS-01`–`DS-04` schools, `TA-*`/`FX-*`/`MD-*`, `CR-*`/`AI-*`, YC Five-Second Filter, and design laws → wait for the user's selection/remix → lock `design-contract.md` (and optional `/DESIGN.md`) → run `node scripts/anti-slop-preflight.mjs /absolute/path/to/project/design-contract.md` (must pass).
+2. **Phase 2 (Subagents):** `ui-forge-foundation` implements the locked palette tokens, motion physics, `FX-*` hosts/fallbacks, `CR-*` token/state discipline, and accessible kinetic-text primitives; `ui-forge-feature` builds pages + Three.js/R3F scenes (and `AI-*` flows when AI-native) and applies the chosen `FX-*`/`MD-*`/`TA-*` treatments within budget.
+3. **Phase 3 (QA):** `ui-forge-reviewer` and `browser` execute the 7-phase live design review (`./conversion-and-design-review.md`): 0 console errors, broken assets, Floor/Reflex/Finish gate triage, `break-ui` (`CR-13`), copy unslop (`PC-04`), anti-slop scorecard ≥85, effect/fallback budgets, measurable Design Laws thresholds, and optional `/learn-taste` capture to `/DESIGN.md`.

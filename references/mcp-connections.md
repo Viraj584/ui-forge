@@ -71,3 +71,35 @@ If `stitch` is not yet registered in `~/.gemini/config/mcp_config.json` (or work
 Never block the user if they choose **Code-First**:
 - Proceed immediately with UI Forge's curated open-source stack, real visual inspiration research (`search_web` on Dribbble/Awwwards/SiteInspire), and live browser screenshot QA.
 - Still produce `design-contract.md` so the design system can be synced to Figma or Stitch later.
+
+---
+
+## 5. Extended Design MCP Bridges (Research, Components, Specs & Visual Diffs)
+
+Beyond Figma and Google Stitch, `scripts/check_mcp_connections.mjs` also inspects `mcp_config.json` for 8 specialized design MCP servers under the `ecosystemMcps` report key. See [`./ai-ui-ecosystem.md`](./ai-ui-ecosystem.md) for the full 66-entry companion catalog.
+
+### Connected Bridge Roles
+
+- **Research & Real App Screens**:
+  - **Lazyweb MCP** (`https://www.lazyweb.com/`): Queries live curated website patterns, layout architectures, and component references during Phase 0 discovery.
+  - **Mobbin MCP** (`https://github.com/mobbin/skills`): Pulls real production mobile and web app flows so navigation, onboarding, settings, and empty states reflect proven UX patterns rather than guesswork.
+- **Component & Registry Generation**:
+  - **21st.dev Magic MCP** (`https://github.com/21st-dev/magic-mcp`): Searches and scaffolds React + Tailwind components from the 21st.dev registry directly into the project.
+  - **UI Layouts MCP** (`https://www.ui-layouts.com/mcp`): Fetches responsive section blocks, grid systems, and animated UI primitives over MCP.
+  - **AI Canvas MCP** (`https://aicanvas.me/mcp`): Exposes a live visual canvas for iterative layout inspection and component refinement.
+  - **daisyUI MCP** (`https://daisyui.com/`): Provides exact semantic class names, theme tokens, and accessible Tailwind component markup for daisyUI stacks.
+- **Portable Specs**:
+  - **Curio MCP** (`https://designbycurio.com/`): Generates and retrieves portable `DESIGN.md` design system specifications (palette, typography, radii, elevation, component rules) to pair with [`./design-contract.md`](./design-contract.md).
+- **Automated Visual Screenshot Diffs**:
+  - **UI Verify MCP** (`https://uiverify.ai/`): Captures automated before/after visual screenshot diffs via Playwright, Storybook, or Vitest to catch layout regressions, overflow, and token drift during Phase 3 QA.
+
+### Multi-MCP Pipeline
+
+When multiple MCP servers are active, run them in this fixed sequence:
+
+1. **Research (Phase 0)**: Pull real app flows and reference layouts via **Lazyweb MCP** and **Mobbin MCP** (or fallback to `search_web`).
+2. **10-Direction Proposal Gate (Phase 1 — Mandatory)**: Present 10 distinct visual directions and wait for user selection per [`./direction-proposals.md`](./direction-proposals.md). This gate applies in **every** mode (Figma-first, Stitch-first, multi-MCP, or Code-first) — never skip straight to screen generation or coding.
+3. **Explore / Generate (Phase 1)**: Generate multi-screen explorations in **Google Stitch MCP** or pull portable `DESIGN.md` specs from **Curio MCP** aligned to the user's chosen direction.
+4. **Systematize (Phase 1)**: Write tokens, variables, and source-of-truth frames into **Figma MCP** (`figma-generate-library` + `figma-generate-design`) and emit `design-contract.md`.
+5. **Build (Phase 2)**: Assemble production UI code with **21st.dev Magic MCP**, **UI Layouts MCP**, **AI Canvas MCP**, or **daisyUI MCP** alongside UI Forge's curated toolkits — adapting every fetched component to the active `design-contract.md` tokens.
+6. **Visual Diff Verify (Phase 3)**: Run **UI Verify MCP** (Playwright / Storybook / Vitest before-and-after screenshot diffs) and resolve visual, contrast, or responsive regressions before shipping.

@@ -117,6 +117,47 @@ Record the measurable decision for each applicable law in `references/design-law
 
 ---
 
+## 2.9 Micro-Craft, Copy Unslop & Conversion Strategy
+
+Apply [`references/design-engineering-craft.md`](./design-engineering-craft.md) (`CR-01`–`CR-24`) and [`references/conversion-and-design-review.md`](./conversion-and-design-review.md) to execution details, copy, and landing clarity.
+
+- **Key micro-craft rules locked (`CR-*`):** `{{CRAFT_RULES}}` (non-linear spacing `CR-01`, type scale `CR-02`, 3-ink weight restraint `CR-03`, 5-step elevation `CR-05`, concentric radii `CR-06`, mobile-native `CR-08`, token-only styling `CR-15`, anti-tells `CR-16`–`CR-21`, dark-mode stepping `CR-24`)
+- **9-state component matrix (`CR-12`):** `{{NINE_STATE_COVERAGE}}` (default, hover, focus-visible, active, disabled, loading, empty, error, partial/overflow)
+- **Copy unslop commitment (`PC-04`):** Zero banned AI buzzwords, sentence-case headings, verb-first concrete CTAs, real outcomes only (no fabricated testimonials or contrast-framing cliches)
+- **YC lifecycle stage (landing / SaaS):** `{{YC_STAGE_OR_NA}}` (`Pre-launch` | `Growth` | `Mature` | `N/A`)
+- **Five-Second Filter summary (hero above the fold):**
+  - What is it: `{{FIVE_SEC_WHAT}}`
+  - Who is it for: `{{FIVE_SEC_WHO}}`
+  - Outcome / value: `{{FIVE_SEC_OUTCOME}}`
+  - Proof vs. status quo: `{{FIVE_SEC_PROOF}}`
+- **Recorded Reflex overrides (if any, with rationale):** `{{REFLEX_OVERRIDES_OR_NONE}}`
+
+---
+
+## 2.10 AI-Native UX Patterns (when building AI/agentic UI)
+
+Choose `AI-*` IDs from [`references/ai-ux-patterns.md`](./ai-ux-patterns.md) whenever the UI includes a chat copilot, coding/research agent, prompt composer, or generative canvas. Mark `N/A` for non-AI interfaces.
+
+| Surface / workflow | Chosen `AI-*` ID(s) | Streaming / recovery / governance contract |
+|:---|:---|:---|
+| Composer & cold start | `{{AI_COMPOSER_IDS_OR_NA}}` | {{AI_COMPOSER_CONTRACT}} |
+| Streaming, reasoning & tools | `{{AI_STREAM_IDS_OR_NA}}` | {{AI_STREAM_CONTRACT}} |
+| Approval gates, diffs & artifacts | `{{AI_GOVERNANCE_IDS_OR_NA}}` | {{AI_GOVERNANCE_CONTRACT}} |
+
+- **AI-UI hard rules:** No generic sparkle/neon AI branding, no fake typing for local data, no auto-scroll hijacking (`AI-07`), mandatory Stop preserving partial output (`AI-13`), approval gates before side effects (`AI-15`), real rate-limit/retry recovery (`AI-20`), and boundary-only `aria-live="polite"` status updates.
+
+---
+
+## 2.11 Portable DESIGN.md & Design School Alignment
+
+Record alignment with [`references/design-md-and-schools.md`](./design-md-and-schools.md) so cross-session agents and design bridges stay locked to the same geometry and voice.
+
+- **Design School base (`DS-01`–`DS-04` or `Custom`):** `{{DESIGN_SCHOOL_OR_CUSTOM}}`
+- **Project-root `DESIGN.md` sync:** `{{DESIGN_MD_SYNC_STATUS}}` (`Emit /DESIGN.md on lock` | `Update existing /DESIGN.md` | `Not requested`)
+- **Cross-session taste capture (`PC-15` `/learn-taste`):** `{{LEARN_TASTE_POLICY}}`
+
+---
+
 ## 3. Interactive Surface Map
 
 | View / Sub-page | State | Interaction | Motion / FX / 3D treatment |
@@ -165,6 +206,9 @@ Record the measurable decision for each applicable law in `references/design-law
 - [ ] Visual-effects budget respected — one flagship `FX-*` per viewport, static/narrow fallback recorded, no stacked effect treatments
 - [ ] Motion budget respected — `MD-*` durations and physics from the catalog, no infinite decorative loops, reduced-motion settlement recorded
 - [ ] Design Laws checklist measured — Fitts ≥44×44, Doherty <400 ms, Hick/Miller chunking, WCAG AA/AAA, 60-30-10
+- [ ] Micro-craft & copy unslop verified (`CR-01`–`CR-24`, `PC-04`) — zero banned AI buzzwords, zero unrecorded Reflex tells (eyebrow-everywhere, icon-in-a-chip 3×2 grids, single-colored-word headlines, emoji-as-icons), token-only styling
+- [ ] Complete 9-state component matrix (`CR-12`) implemented — default, hover, focus-visible, active, disabled, loading, empty, error, partial/overflow
+- [ ] AI-native UX guardrails met (when AI/agentic UI) — no fake typing, no scroll hijacking, mandatory Stop preserving partial output (`AI-13`), approval gate before side effects (`AI-15`), real recovery states (`AI-20`)
 
 ---
 
@@ -173,11 +217,15 @@ Record the measurable decision for each applicable law in `references/design-law
 - [ ] `tsc --noEmit` = 0 errors
 - [ ] `npm run build` = 0 errors
 - [ ] 0 console errors, 0 broken asset requests
-- [ ] All interactive flows exercised at desktop + narrow widths
+- [ ] All interactive flows exercised at desktop + narrow widths (`1440×900`, `1280×800`, `768×1024`, `390×844`, `320×568`)
 - [ ] Motion/3D matches sampled references ({{REF_IDS}})
 - [ ] `TA-*`, `FX-*`, and `MD-*` reduced-motion fallbacks pass a live preference switch
 - [ ] Design Laws checklist passes with recorded viewport/state evidence
+- [ ] `break-ui` (`PC-08` / `CR-13`) worst-case data stress test and slow-network CLS check (`PC-10` / `CR-14`) pass with zero overflow or jumps
+- [ ] Copy unslop (`PC-04`) and YC Five-Second Filter pass on live hero captures (and `--before` / `--kept` wiring manifest verified for redesigns)
+- [ ] Hallmark 3-Tier Quality Gate verified: 0 `Floor` failures, 0 unrecorded `Reflex` patterns, `Finish` craft checks applied
 - [ ] Anti-slop preflight exits 0 and the Anti-Slop Scorecard scores ≥85/100
+- [ ] Portable `/DESIGN.md` synced (if enabled) and session-end `/learn-taste` rules captured
 
 ---
 
