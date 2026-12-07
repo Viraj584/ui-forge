@@ -1,7 +1,7 @@
 # UI Inspiration Dataset — UI Forge
 
 **Purpose:** turn a plain-English website description into an exceptional UI by sampling from verified real-world references and open-source repos.  
-**How to use (Phase 1):** read the user's description → match it to one or more **aesthetic tags** below → pick 1–3 reference entries → sample their motion, layout, palette, and 3D treatment → record the choices in `design-contract.md` → build with the open-source stack in `open-source-toolkits.md`.
+**How to use (Phase 1):** read the user's description → propose **at least 10 distinct website directions** (`references/direction-proposals.md`) sampling from matching aesthetic tags below → wait for user selection/modifications → lock the approved direction and 1–3 reference entries in `design-contract.md` → build with the open-source stack in `open-source-toolkits.md`.
 
 Each reference entry lists: what makes it exceptional, the live URL, the open-source repo (if any), the stack/techniques to copy, and which plain-English prompts it samples best for.
 
@@ -17,7 +17,7 @@ Use these for the **3D centerpiece / interactive models** layer. Prefer `.glb` /
 | **pmndrs / @react-three/drei** | MIT | Production helpers: `OrbitControls`, `Environment`, `Lightformer`, `Center`, `Html`, `useVideoTexture` | Polished 3D staging & lighting | https://github.com/pmndrs/drei |
 | **pmndrs / r3f-website** | MIT | The R3F site itself — a great "3D website made with 3D" reference | Site structure + demo patterns | https://github.com/pmndrs/r3f-website |
 | **gltf-transform** | MIT | CLI/SDK to compress `.glb` (Draco, Meshopt, KTX2/WebP textures) | Production-ready model optimization | https://gltf-transform.dev |
-| **Theatre.js** | Apache-2.0 | Visual keyframe timeline editor for Three.js + DOM scenes | Complex choreographed 3D animation | https://github.com/theatre-io/theatre.js |
+| **Theatre.js** | Apache-2.0 core / AGPL-3.0 Studio | Visual keyframe timeline editor for Three.js + DOM scenes | Complex choreographed 3D animation | https://github.com/theatre-js/theatre |
 | **Polyfork** | Check per-model | 4,030+ free low-poly GLB assets made for three.js, hotlinkable, ES-module models | Quick props, vehicles, nature | https://polyfork.dev |
 | **Poly Haven** | CC0 | Photoscanned props, HDRIs, textures | Realistic environments & lighting | https://polyhaven.com |
 | **Kenney** | Public domain / CC0 | Cohesive low-poly game kits | Themed packs that look right together | https://kenney.nl |
@@ -57,7 +57,7 @@ Use these for the **3D centerpiece / interactive models** layer. Prefer `.glb` /
 | # | Reference | Exceptional quality | Live URL | Open-source repo | Stack / techniques | Best sampled for prompts like… |
 |---|-----------|---------------------|----------|------------------|--------------------|-------------------------------|
 | F-01 | **Aceternity UI** | Motion-heavy copy-paste React + Tailwind marketing components: hero sections, bento grids, shimmers, dock navs, marquees | ui.aceternity.com | https://github.com/colinhacks/aceternity-ui (community ports) | Framer Motion `layoutId` shared-element transitions, Tailwind, magnetic cursors | "funky marketing landing page", "bento grid", "shimmer hero" |
-| F-02 | **Magic UI** | Animated landing primitives: marquees, dock navs, bento grids, shimmers | magicui.design | https://github.com/colebroz/magic-ui | React + Tailwind + Framer Motion animated primitives | "animated landing page components", "marquee ticker" |
+| F-02 | **Magic UI** | Animated landing primitives: marquees, dock navs, bento grids, shimmers | magicui.design | https://github.com/magicuidesign/magicui | React + Tailwind + Framer Motion animated primitives | "animated landing page components", "marquee ticker" |
 | F-03 | **ruucm / shadergradient** | Moving 3D gradients as React components | — | https://github.com/ruucm/shadergradient | React + GLSL gradient backgrounds | "moving 3D gradient background", "abstract motion" |
 
 ### B4 — Classy / Editorial / Luxury (generous whitespace, serif display, restrained motion)

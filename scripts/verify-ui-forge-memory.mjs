@@ -141,6 +141,11 @@ const LAW_NAMES = [
   { label: 'Postel’s Law', needles: ['postel'] },
   { label: 'Zeigarnik Effect', needles: ['zeigarnik'] },
   { label: 'Pareto Principle', needles: ['pareto'] },
+  { label: 'Choice Overload', needles: ['choice overload'] },
+  { label: 'Chunking', needles: ['chunking'] },
+  { label: 'Cognitive Load', needles: ['cognitive load'] },
+  { label: 'Mental Model', needles: ['mental model'] },
+  { label: 'Working Memory', needles: ['working memory'] },
 ];
 
 const GESTALT_NAMES = [
@@ -241,7 +246,7 @@ const TOOLKIT_CATEGORIES = [
   },
 ];
 
-const TOOLKIT_MIN_DISTINCT = 55;
+const TOOLKIT_MIN_DISTINCT = 65;
 
 const MIN_DIRECTIONS = 10;
 
@@ -551,9 +556,9 @@ function checkDesignLaws() {
 
   const haystack = normalize(text);
   const missingLaws = LAW_NAMES.filter((law) => !anyNeedle(haystack, law.needles));
-  record('design-laws.md Laws of UX (16 key)', missingLaws.length === 0,
+  record(`design-laws.md Laws of UX (${LAW_NAMES.length} required)`, missingLaws.length === 0,
     missingLaws.length === 0
-      ? [`all ${LAW_NAMES.length} key UX laws present`]
+      ? [`all ${LAW_NAMES.length} required UX laws present`]
       : missingLaws.map((l) => `missing law: ${l.label}`));
 
   const missingGestalt = GESTALT_NAMES.filter((g) => !anyNeedle(haystack, g.needles));
@@ -663,12 +668,13 @@ function checkDirectionGate() {
   }
   const skillText = skill.text;
   const linksGate = /direction-proposals\.md/.test(skillText);
-  const inlineGate = /at least (ten|10)\b[^\n]{0,40}proposals?/i.test(skillText)
-    && /(pick 1[\s–-]*10|option 0?1|option 10)/i.test(skillText);
-  const ok = choiceOk && remixOk && handoffOk && (linksGate || inlineGate);
+  const mandatesStopInSkill = /at least (ten|10)|≥\s*10/i.test(skillText)
+    && /\b(stop and wait|wait for the user|do not lock|explicit selection)\b/i.test(skillText);
+  const ok = choiceOk && remixOk && handoffOk && linksGate && mandatesStopInSkill;
   const skillDetails = [];
-  if (ok) skillDetails.push('user choice + modification/remix step present and SKILL.md routes through the gate');
-  if (!linksGate && !inlineGate) skillDetails.push('SKILL.md does not link ./references/direction-proposals.md or restate the >=10 proposal gate');
+  if (ok) skillDetails.push('user choice + remix step present and SKILL.md enforces the >=10 stop/wait proposal gate');
+  if (!linksGate) skillDetails.push('SKILL.md does not link ./references/direction-proposals.md');
+  if (!mandatesStopInSkill) skillDetails.push('SKILL.md does not explicitly mandate >=10 proposals AND stopping for user selection before building');
   if (!choiceOk) skillDetails.push('missing explicit user choice / selection confirmation step');
   if (!remixOk) skillDetails.push('missing combine/remix/request-changes modification step');
   if (!handoffOk) skillDetails.push('missing handoff to design-contract.md / anti-slop preflight');
@@ -687,7 +693,11 @@ function markdownLinks(text) {
 }
 
 function checkCoreLinks() {
-  const files = ['SKILL.md', 'README.md'];
+  const refDir = path.join(REPO_ROOT, 'references');
+  const refFiles = fs.existsSync(refDir)
+    ? fs.readdirSync(refDir).filter((f) => f.endsWith('.md')).map((f) => `references/${f}`)
+    : [];
+  const files = ['SKILL.md', 'README.md', ...refFiles];
   const broken = [];
   let total = 0;
   for (const rel of files) {
@@ -712,9 +722,9 @@ function checkCoreLinks() {
     }
   }
   const ok = broken.length === 0;
-  record('core relative markdown links resolve', ok,
+  record('all relative markdown links resolve', ok,
     ok
-      ? [`all ${total} relative links in SKILL.md + README.md resolve`]
+      ? [`all ${total} relative links across SKILL.md, README.md, and ${refFiles.length} reference files resolve`]
       : broken.map((b) => `broken link: ${b}`));
 }
 

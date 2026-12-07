@@ -79,7 +79,7 @@ Read [references/subagent-orchestration.md](./references/subagent-orchestration.
 
 ### Phase 3 — Build Verification & Visual Vibe Check
 1. Run typecheck (`tsc --noEmit` or `tsc -b`) and production build (`npm run build`) and confirm **0 errors**.
-2. Re-run `node scripts/anti-slop-preflight.mjs /absolute/path/to/project/design-contract.md` against the built artifact to confirm no slop patterns leaked into the code.
+2. Re-run `node scripts/anti-slop-preflight.mjs /absolute/path/to/project/design-contract.md` to confirm the locked contract still passes all guardrails, and inspect the built code to verify no slop patterns leaked during implementation.
 3. Start the local dev server and invoke the `browser` subagent (`Model: "flash"`) to:
    - Verify **0 console errors** and **0 broken network/asset requests**.
    - Exercise interactive controls (filters, modals, sliders, hover states, transitions, 3D orbit/animations).

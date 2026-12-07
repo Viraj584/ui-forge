@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI Forge — Design Atlas (348 Sanzo Wada · 36 Visual FX · 34 Motion · UX Laws)</title>
+<style>
+  :root {
+    --ground: #0b0c10;
+    --elevated: #14161f;
+    --surface-hover: #1b1e2b;
+    --stage: #0e1017;
+    --border: #262a36;
+    --border-strong: #394054;
+    --ink: #eceef2;
+    --ink-muted: #a1a8b8;
+    --ink-dim: #8c94a6;
+    --accent-1: #00d9a5;
+    --accent-1-ink: #071411;
+    --accent-1-soft: rgba(0, 217, 165, 0.14);
+    --accent-2: #ff6b4a;
+    --accent-2-soft: rgba(255, 107, 74, 0.14);
+    --accent-amber: #f5a623;
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --font-display: 'Space Grotesk', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  }
+
+  html[data-theme="light"] {
+    --ground: #f5f2eb;
+    --elevated: #ffffff;
+    --surface-hover: #f9f7f2;
+    --stage: #ece7dc;
+    --border: #d8d1c4;
+    --border-strong: #b9b09f;
+    --ink: #15161a;
+    --ink-muted: #4b505d;
+    --ink-dim: #555b68;
+    --accent-1: #008060;
+    --accent-1-ink: #ffffff;
+    --accent-1-soft: rgba(0, 128, 96, 0.12);
+    --accent-2: #cc4424;
+    --accent-2-soft: rgba(204, 68, 36, 0.12);
+    --accent-amber: #a86408;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  body { min-height: 100vh; line-height: 1.5; }
+  .tnum { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  .shell { max-width: 1440px; margin: 0 auto; padding: 24px 24px 64px; }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-1);
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .subtitle { color: var(--ink-muted); font-size: 14px; margin-top: 6px; max-width: 66ch; }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--elevated);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+  }
+  .btn:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+  .btn:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 2px; }
+  .btn-primary { background: var(--accent-1); color: var(--accent-1-ink); border-color: var(--accent-1); font-weight: 600; }
+  .btn-primary:hover { filter: brightness(1.06); background: var(--accent-1); }
+  .btn-sm { padding: 8px 12px; min-height: 44px; font-size: 12.5px; }
+  .btn[aria-pressed="true"] { border-color: var(--accent-1); background: var(--accent-1-soft); color: var(--ink); }
+
+  /* Telemetry Strip */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .stat-tile {
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-dim); font-family: var(--font-mono); }
+  .stat-value { font-size: 22px; font-weight: 700; margin-top: 2px; color: var(--ink); }
+
+  /* Tabs */
+  .tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    flex: 1 1 180px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .tab-btn:hover { color: var(--ink); background: var(--surface-hover); }
+  .tab-btn[aria-selected="true"] {
+    background: var(--ground);
+    color: var(--ink);
+    border-color: var(--accent-1);
+  }
+  .tab-btn:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 2px; }
+  .tab-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--accent-1-soft);
+    color: var(--accent-1);
+  }
+  .tabpanel[hidden] { display: none; }
+
+  /* Filter Toolbar */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .toolbar-left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .input, .select {
+    min-height: 38px;
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--elevated);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+  }
+  .input { min-width: 240px; }
+  .input:focus, .select:focus { outline: 2px solid var(--accent-1); outline-offset: 1px; }
+  .readout { font-family: var(--font-mono); font-size: 12px; color: var(--ink-dim); }
+
+  /* Color Live Preview Hero */
+  .hero-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--elevated);
+    margin-bottom: 18px;
+  }
+  @media (max-width: 900px) { .hero-preview { grid-template-columns: 1fr; } }
+  .preview-canvas {
+    border-radius: var(--radius);
+    padding: 24px;
+    border: 1px solid rgba(128,128,128,0.28);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 200px;
+  }
+  .preview-kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .preview-title { font-family: var(--font-display); font-size: clamp(22px, 2.5vw, 30px); font-weight: 700; line-height: 1.12; }
+  .preview-body { font-size: 14px; max-width: 52ch; opacity: 0.9; }
+  .preview-cta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .preview-cta { padding: 9px 16px; border-radius: 6px; font-weight: 600; font-size: 13px; border: 1px solid transparent; }
+  .preview-meta { display: flex; flex-direction: column; gap: 12px; justify-content: space-between; }
+  .swatch-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--ground);
+    font-size: 12px;
+  }
+  .swatch-dot { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(128,128,128,0.35); flex-shrink: 0; }
+  .token-pre {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.45;
+    background: var(--stage);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    overflow-x: auto;
+    color: var(--ink-muted);
+  }
+
+  /* Grids */
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .pal-card {
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    padding: 0;
+    transition: border-color 140ms ease, transform 140ms ease;
+  }
+  .pal-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .pal-card[aria-pressed="true"] { border-color: var(--accent-1); box-shadow: 0 0 0 1px var(--accent-1); }
+  .pal-card:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 2px; }
+  .pal-bars { display: flex; height: 54px; width: 100%; }
+  .pal-bar { flex: 1; }
+  .pal-info { padding: 10px 12px; }
+  .pal-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .pal-id { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--accent-1); }
+  .pal-badge { font-family: var(--font-mono); font-size: 10px; color: var(--ink-dim); text-transform: uppercase; }
+  .pal-names { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Effects & Motion Cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .fx-card {
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .fx-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+  .fx-id { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--accent-1); }
+  .fx-cat { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-dim); text-transform: uppercase; }
+  .fx-stage {
+    position: relative;
+    height: 118px;
+    background: var(--stage);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    perspective: 600px;
+    cursor: pointer;
+  }
+  .fx-slug {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-dim);
+  }
+  .fx-demo-box {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--elevated);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    position: relative;
+    will-change: transform, opacity;
+  }
+  .fx-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .fx-title { font-size: 15px; font-weight: 700; }
+  .fx-meta { font-size: 12px; color: var(--ink-muted); }
+  .fx-fallback { font-size: 11.5px; color: var(--ink-dim); font-family: var(--font-mono); }
+  .fx-foot {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Laws & 10-Direction Grid */
+  .section-heading {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    margin: 22px 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .law-card {
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .law-metric {
+    display: inline-block;
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--accent-1-soft);
+    color: var(--accent-1);
+  }
+  .dir-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 13px;
+  }
+  .dir-table th, .dir-table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .dir-table th {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    background: var(--stage);
+  }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--ink);
+    color: var(--ground);
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 160ms ease;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div>
+      <div class="brand-kicker">UI Forge · Anti-Slop Memory Atlas</div>
+      <h1>Color Systems, Visual FX, Motion &amp; UX Laws</h1>
+      <p class="subtitle">Offline-first studio explorer for all 348 Sanzo Wada color combinations, 10 curated anti-slop color systems, 36 spatial/WebGL effects, 34 motion design recipes, 28 UX/Gestalt/Visual laws, and the mandatory 10-direction proposal gate.</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="themeBtn">Chalk Light</button>
+      <button type="button" class="btn" id="rmBtn" aria-pressed="false">Reduced Motion: Off</button>
+    </div>
+  </header>
+
+  <section class="stats-strip" aria-label="Memory counts">
+    <div class="stat-tile"><div class="stat-label">Sanzo Wada</div><div class="stat-value tnum">348</div></div>
+    <div class="stat-tile"><div class="stat-label">Curated Systems</div><div class="stat-value tnum">10+</div></div>
+    <div class="stat-tile"><div class="stat-label">Visual &amp; Spatial FX</div><div class="stat-value tnum">36</div></div>
+    <div class="stat-tile"><div class="stat-label">Motion Recipes</div><div class="stat-value tnum">34</div></div>
+    <div class="stat-tile"><div class="stat-label">Proposal Gate</div><div class="stat-value tnum">&ge;10</div></div>
+  </section>
+
+  <nav class="tablist" role="tablist" aria-label="Design Atlas Sections">
+    <button type="button" class="tab-btn" role="tab" id="tab-colors" aria-controls="panel-colors" aria-selected="true">
+      Color Systems <span class="tab-count tnum">358</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-fx" aria-controls="panel-fx" aria-selected="false" tabindex="-1">
+      Visual &amp; Spatial FX <span class="tab-count tnum">36</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-md" aria-controls="panel-md" aria-selected="false" tabindex="-1">
+      Motion Design <span class="tab-count tnum">34</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-laws" aria-controls="panel-laws" aria-selected="false" tabindex="-1">
+      Design Laws &amp; 10 Directions <span class="tab-count tnum">43</span>
+    </button>
+  </nav>
+
+  <!-- TAB 1: COLORS -->
+  <section class="tabpanel" id="panel-colors" role="tabpanel" aria-labelledby="tab-colors">
+    <div class="hero-preview" id="colorPreview">
+      <div class="preview-canvas" id="previewCanvas">
+        <div>
+          <div class="preview-kicker" id="previewKicker">SW-001 · SANZO WADA</div>
+          <div class="preview-title" id="previewTitle">Editorial Craft Without AI Slop</div>
+          <p class="preview-body" id="previewBody">Live 60-30-10 surface simulation derived directly from the selected palette with automatic WCAG AA contrast verification.</p>
+        </div>
+        <div class="preview-cta-row">
+          <span class="preview-cta" id="previewPrimaryCta">Primary Action</span>
+          <span class="preview-cta" id="previewSecondaryCta">Secondary Pill</span>
+          <span class="tnum" style="font-size:12px;" id="previewContrast">Contrast: —</span>
+        </div>
+      </div>
+      <div class="preview-meta">
+        <div>
+          <div class="stat-label" style="margin-bottom:8px;">Active Pigments</div>
+          <div class="swatch-list" id="previewSwatches"></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="stat-label">Generated CSS @theme Tokens</span>
+            <button type="button" class="btn btn-primary btn-sm" id="copyCssBtn">Copy CSS @theme</button>
+          </div>
+          <pre class="token-pre" id="previewTokens"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="search" class="input" id="colorSearch" placeholder="Search SW-001..SW-348, pigment, hex...">
+        <select class="select" id="colorSource" aria-label="Color collection">
+          <option value="sanzo">Sanzo Wada (All 348)</option>
+          <option value="curated">Curated Anti-Slop Systems (10)</option>
+          <option value="all">All Palettes (358)</option>
+        </select>
+        <select class="select" id="colorCount" aria-label="Swatch count">
+          <option value="ALL">Any count</option>
+          <option value="2">2 colors</option>
+          <option value="3">3 colors</option>
+          <option value="4">4 colors</option>
+        </select>
+        <select class="select" id="colorPolarity" aria-label="Polarity">
+          <option value="ALL">Any polarity</option>
+          <option value="dark-leaning">Dark-leaning</option>
+          <option value="balanced">Balanced</option>
+          <option value="light-leaning">Light-leaning</option>
+        </select>
+      </div>
+      <div class="readout" id="colorReadout">Showing 348 / 348</div>
+    </div>
+
+    <div class="palette-grid" id="paletteGrid"></div>
+  </section>
+
+  <!-- TAB 2: VISUAL FX -->
+  <section class="tabpanel" id="panel-fx" role="tabpanel" aria-labelledby="tab-fx" hidden>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="search" class="input" id="fxSearch" placeholder="Search FX-01..FX-36, slug, stack...">
+        <select class="select" id="fxGpu" aria-label="GPU tier">
+          <option value="ALL">All GPU Tiers</option>
+          <option value="Low">Low GPU</option>
+          <option value="Medium">Medium GPU</option>
+          <option value="High">High GPU</option>
+        </select>
+      </div>
+      <div class="readout" id="fxReadout">Showing 36 / 36</div>
+    </div>
+    <div class="card-grid" id="fxGrid"></div>
+  </section>
+
+  <!-- TAB 3: MOTION DESIGN -->
+  <section class="tabpanel" id="panel-md" role="tabpanel" aria-labelledby="tab-md" hidden>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="search" class="input" id="mdSearch" placeholder="Search MD-01..MD-34, slug, physics...">
+        <select class="select" id="mdTier" aria-label="Motion tier">
+          <option value="ALL">All 34 Recipes</option>
+          <option value="core">Core 20 Requested</option>
+          <option value="web">14 Web Additions</option>
+        </select>
+      </div>
+      <div class="readout" id="mdReadout">Showing 34 / 34</div>
+    </div>
+    <div class="card-grid" id="mdGrid"></div>
+  </section>
+
+  <!-- TAB 4: DESIGN LAWS & 10 DIRECTIONS -->
+  <section class="tabpanel" id="panel-laws" role="tabpanel" aria-labelledby="tab-laws" hidden>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="search" class="input" id="lawSearch" placeholder="Filter UX laws, Gestalt, thresholds...">
+        <select class="select" id="lawGroup" aria-label="Law group">
+          <option value="ALL">All Law Groups</option>
+          <option value="Laws of UX">Laws of UX</option>
+          <option value="Gestalt">Gestalt Principles</option>
+          <option value="Visual Laws">Visual &amp; Spatial Laws</option>
+        </select>
+      </div>
+      <div class="readout" id="lawReadout">Showing 33 / 33</div>
+    </div>
+    <div class="card-grid" id="lawGrid"></div>
+
+    <div class="section-heading">
+      <span>Mandatory 10-Direction Website Proposal Blueprint</span>
+      <button type="button" class="btn btn-sm" id="copyGateBtn">Copy 10-Direction Prompt Gate</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="dir-table">
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Direction Paradigm</th>
+            <th>Color Anchor</th>
+            <th>Text (`TA-*`)</th>
+            <th>Visual (`FX-*`)</th>
+            <th>Motion (`MD-*`)</th>
+            <th>GitHub Stack</th>
+          </tr>
+        </thead>
+        <tbody id="dirTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const SANZO_348 = [{"id":"SW-001","n":1,"p":"dark-leaning","m":"dark-ground-accent","cr":1.03,"c":[["English Red","#d96629"],["Cerulian Blue","#0093a5"]]},{"id":"SW-002","n":2,"p":"dark-leaning","m":"dark-ground-accent","cr":6.0,"c":[["Yellow Orange","#f99d1b"],["Dark Tyrian Blue","#12354e"]]},{"id":"SW-003","n":3,"p":"balanced","m":"editorial-light-accent","cr":3.31,"c":[["Raw Sienna","#bb7125"],["Pale Lemon Yellow","#ffefae"]]},{"id":"SW-004","n":4,"p":"dark-leaning","m":"dark-ground-accent","cr":4.73,"c":[["Isabella Color","#c5a56e"],["Red Violet","#59256a"]]},{"id":"SW-005","n":5,"p":"dark-leaning","m":"dark-ground-accent","cr":1.68,"c":[["Cossack Green","#437742"],["Vandar Poel's Blue","#064f6e"]]},{"id":"SW-006","n":6,"p":"dark-leaning","m":"dark-ground-accent","cr":7.16,"c":[["Grenadine Pink","#f48067"],["Deep Indigo","#051230"]]},{"id":"SW-007","n":7,"p":"balanced","m":"editorial-light-accent","cr":1.7,"c":[["Orange","#f37420"],["Glaucous Green","#b4cdc2"]]},{"id":"SW-008","n":8,"p":"balanced","m":"editorial-light-accent","cr":1.73,"c":[["Cinnamon Rufous","#c27544"],["Grayish Lavender - A","#b5b1d8"]]},{"id":"SW-009","n":9,"p":"dark-leaning","m":"dark-ground-accent","cr":2.3,"c":[["Violet Red","#642d5e"],["Dull Blue Violet","#80719e"]]},{"id":"SW-010","n":10,"p":"dark-leaning","m":"dark-ground-accent","cr":1.08,"c":[["Cinnamon Rufous","#c27544"],["Dark Citrine","#8b835b"]]},{"id":"SW-011","n":11,"p":"balanced","m":"editorial-light-accent","cr":1.54,"c":[["Ivory Buff","#ebd3a2"],["Mineral Gray","#a2b0ad"]]},{"id":"SW-012","n":12,"p":"balanced","m":"editorial-light-accent","cr":1.63,"c":[["Isabella Color","#c5a56e"],["Green Blue","#099197"]]},{"id":"SW-013","n":13,"p":"dark-leaning","m":"dark-ground-accent","cr":1.65,"c":[["Raw Sienna","#bb7125"],["Veronia Purple","#8c4c62"]]},{"id":"SW-014","n":14,"p":"light-leaning","m":"editorial-light-accent","cr":2.23,"c":[["Spinel Red","#f27291"],["Naples Yellow","#fbe6a0"]]},{"id":"SW-015","n":15,"p":"balanced","m":"editorial-light-accent","cr":1.76,"c":[["Benzol Green","#00978d"],["Grayish Lavender - A","#b5b1d8"]]},{"id":"SW-016","n":16,"p":"balanced","m":"high-contrast-ready","cr":5.93,"c":[["Vandyke Red","#82241f"],["Pale King's Blue","#a7d4e4"]]},{"id":"SW-017","n":17,"p":"balanced","m":"dark-ground-accent","cr":1.5,"c":[["Eugenia Red | B","#da525d"],["Sea Green","#00b49b"]]},{"id":"SW-018","n":18,"p":"balanced","m":"high-contrast-ready","cr":6.53,"c":[["Fawn","#d1b0a7"],["Dusky Madder Violet","#4e1d4c"]]},{"id":"SW-019","n":19,"p":"balanced","m":"high-contrast-ready","cr":4.87,"c":[["Mars Brown Tobacco","#653514"],["Night Green","#87c540"]]},{"id":"SW-020","n":20,"p":"balanced","m":"editorial-light-accent","cr":1.4,"c":[["Calamine BLue","#78cdd0"],["Laelia Pink","#ca92a8"]]},{"id":"SW-021","n":21,"p":"balanced","m":"editorial-light-accent","cr":1.02,"c":[["Grenadine Pink","#f48067"],["Sea Green","#00b49b"]]},{"id":"SW-022","n":22,"p":"balanced","m":"high-contrast-ready","cr":8.27,"c":[["Yellow","#fff200"],["Deep Lyons Blue","#1c4286"]]},{"id":"SW-023","n":23,"p":"balanced","m":"editorial-light-accent","cr":2.51,"c":[["Cinnamon Buff","#fdc57e"],["Light Mauve","#9a72aa"]]},{"id":"SW-024","n":24,"p":"dark-leaning","m":"dark-ground-accent","cr":1.3,"c":[["Sepia","#644b1e"],["Veronia Purple","#8c4c62"]]},{"id":"SW-025","n":25,"p":"balanced","m":"editorial-light-accent","cr":3.27,"c":[["Etruscan Red","#c55347"],["Nile Blue","#bce4e5"]]},{"id":"SW-026","n":26,"p":"balanced","m":"high-contrast-ready","cr":3.5,"c":[["Golden Yellow","#f3a257"],["Pale Raw Umber","#71502f"]]},{"id":"SW-027","n":27,"p":"balanced","m":"high-contrast-ready","cr":5.9,"c":[["Corinthian Pink","#f8b6ba"],["Slate Color","#34454c"]]},{"id":"SW-028","n":28,"p":"dark-leaning","m":"dark-ground-accent","cr":1.89,"c":[["Madder Brown","#762c19"],["Deep Indigo","#051230"]]},{"id":"SW-029","n":29,"p":"balanced","m":"editorial-light-accent","cr":1.61,"c":[["Krongbergs Green","#84875e"],["Salvia Blue","#97acc8"]]},{"id":"SW-030","n":30,"p":"balanced","m":"dark-ground-accent","cr":3.07,"c":[["Pompeian Red","#ab2439"],["Mineral Gray","#a2b0ad"]]},{"id":"SW-031","n":31,"p":"balanced","m":"editorial-light-accent","cr":3.76,"c":[["Red Orange","#dd4027"],["Pale Lemon Yellow","#ffefae"]]},{"id":"SW-032","n":32,"p":"balanced","m":"editorial-light-accent","cr":1.07,"c":[["Ochraceous Salmon","#d8a37b"],["Night Green","#87c540"]]},{"id":"SW-033","n":33,"p":"dark-leaning","m":"dark-ground-accent","cr":2.62,"c":[["Raw Sienna","#bb7125"],["Slate Color","#34454c"]]},{"id":"SW-034","n":34,"p":"balanced","m":"editorial-light-accent","cr":1.36,"c":[["Eosine Pink","#f37f94"],["Neutral Gray","#b6bfc1"]]},{"id":"SW-035","n":35,"p":"dark-leaning","m":"dark-ground-accent","cr":2.49,"c":[["Light Brown Drab","#b59392"],["Carmine Red","#a62c37"]]},{"id":"SW-036","n":36,"p":"balanced","m":"editorial-light-accent","cr":1.73,"c":[["Sulphine Yellow","#c19f2c"],["Turquoise Green","#b5decc"]]},{"id":"SW-037","n":37,"p":"dark-leaning","m":"dark-ground-accent","cr":1.83,"c":[["Brick Red","#a84222"],["Red Violet","#59256a"]]},{"id":"SW-038","n":38,"p":"dark-leaning","m":"dark-ground-accent","cr":1.67,"c":[["Diamine Green","#1a7444"],["Deep Lyons Blue","#1c4286"]]},{"id":"SW-039","n":39,"p":"dark-leaning","m":"dark-ground-accent","cr":1.29,"c":[["Carmine","#cc1236"],["Helvetia Blue","#005b8d"]]},{"id":"SW-040","n":40,"p":"balanced","m":"editorial-light-accent","cr":1.9,"c":[["Vinaceous Tawny","#c56127"],["Citron Yellow","#b2b73e"]]},{"id":"SW-041","n":41,"p":"balanced","m":"editorial-light-accent","cr":2.08,"c":[["Dark Citrine","#8b835b"],["Calamine BLue","#78cdd0"]]},{"id":"SW-042","n":42,"p":"balanced","m":"high-contrast-ready","cr":4.53,"c":[["Yellow Ocher","#e2b540"],["Violet","#4f4086"]]},{"id":"SW-043","n":43,"p":"balanced","m":"editorial-light-accent","cr":2.4,"c":[["Corinthian Pink","#f8b6ba"],["Aconite Violet","#a36aa5"]]},{"id":"SW-044","n":44,"p":"dark-leaning","m":"dark-ground-accent","cr":1.01,"c":[["Light Porcelain Green","#00908a"],["Olympic Blue","#5a82b3"]]},{"id":"SW-045","n":45,"p":"light-leaning","m":"editorial-light-accent","cr":1.12,"c":[["Seashell Pink","#fdd4bd"],["Lemon Yellow","#f8ed43"]]},{"id":"SW-046","n":46,"p":"dark-leaning","m":"dark-ground-accent","cr":6.5,"c":[["Orange","#f37420"],["Black","#111314"]]},{"id":"SW-047","n":47,"p":"balanced","m":"editorial-light-accent","cr":2.03,"c":[["Etruscan Red","#c55347"],["Grayish Lavender - B","#c0a9b3"]]},{"id":"SW-048","n":48,"p":"dark-leaning","m":"dark-ground-accent","cr":1.38,"c":[["Rosolanc Purple","#b73f74"],["Helvetia Blue","#005b8d"]]},{"id":"SW-049","n":49,"p":"balanced","m":"editorial-light-accent","cr":3.36,"c":[["Pale King's Blue","#a7d4e4"],["Blue","#006eb8"]]},{"id":"SW-050","n":50,"p":"balanced","m":"high-contrast-ready","cr":8.96,"c":[["Ivory Buff","#ebd3a2"],["Dusky Madder Violet","#4e1d4c"]]},{"id":"SW-051","n":51,"p":"dark-leaning","m":"dark-ground-accent","cr":1.29,"c":[["Carmine Red","#a62c37"],["Blue","#006eb8"]]},{"id":"SW-052","n":52,"p":"balanced","m":"high-contrast-ready","cr":15.66,"c":[["Sulpher Yellow","#f5ecc2"],["Black","#111314"]]},{"id":"SW-053","n":53,"p":"dark-leaning","m":"dark-ground-accent","cr":6.15,"c":[["Yellow Orange","#f99d1b"],["Dusky Madder Violet","#4e1d4c"]]},{"id":"SW-054","n":54,"p":"balanced","m":"editorial-light-accent","cr":2.03,"c":[["Benzol Green","#00978d"],["Light Glaucous Blue","#a5c8d1"]]},{"id":"SW-055","n":55,"p":"light-leaning","m":"editorial-light-accent","cr":3.35,"c":[["Old Rose","#d46d7a"],["White","#ffffff"]]},{"id":"SW-056","n":56,"p":"dark-leaning","m":"dark-ground-accent","cr":3.97,"c":[["Grayish Lavender - B","#c0a9b3"],["Violet","#4f4086"]]},{"id":"SW-057","n":57,"p":"dark-leaning","m":"dark-ground-accent","cr":1.33,"c":[["Taupe Brown","#7a4456"],["Slate Color","#34454c"]]},{"id":"SW-058","n":58,"p":"dark-leaning","m":"dark-ground-accent","cr":3.46,"c":[["Hay's Russet","#793327"],["Sea Green","#00b49b"]]},{"id":"SW-059","n":59,"p":"balanced","m":"editorial-light-accent","cr":1.05,"c":[["Eosine Pink","#f37f94"],["Citrine","#b09f36"]]},{"id":"SW-060","n":60,"p":"balanced","m":"high-contrast-ready","cr":11.08,"c":[["Pale Lemon Yellow","#ffefae"],["Dark Tyrian Blue","#12354e"]]},{"id":"SW-061","n":61,"p":"balanced","m":"high-contrast-ready","cr":8.33,"c":[["Light Green Yellow","#c7d14f"],["Cotinga Purple","#501345"]]},{"id":"SW-062","n":62,"p":"balanced","m":"high-contrast-ready","cr":15.91,"c":[["Yellow","#fff200"],["Black","#111314"]]},{"id":"SW-063","n":63,"p":"dark-leaning","m":"dark-ground-accent","cr":2.29,"c":[["Vistoris Lake","#6d4145"],["Cerulian Blue","#0093a5"]]},{"id":"SW-064","n":64,"p":"dark-leaning","m":"dark-ground-accent","cr":1.36,"c":[["Aconite Violet","#a36aa5"],["Dark Soft Violet","#66629c"]]},{"id":"SW-065","n":65,"p":"balanced","m":"editorial-light-accent","cr":1.38,"c":[["Sulphine Yellow","#c19f2c"],["Calamine BLue","#78cdd0"]]},{"id":"SW-066","n":66,"p":"balanced","m":"editorial-light-accent","cr":2.57,"c":[["Olive Ocher","#d6b43e"],["Olive Green","#6b7140"]]},{"id":"SW-067","n":67,"p":"dark-leaning","m":"dark-ground-accent","cr":3.21,"c":[["Olympic Blue","#5a82b3"],["Dark Tyrian Blue","#12354e"]]},{"id":"SW-068","n":68,"p":"light-leaning","m":"editorial-light-accent","cr":2.38,"c":[["Light Brown Drab","#b59392"],["Yellow","#fff200"]]},{"id":"SW-069","n":69,"p":"dark-leaning","m":"dark-ground-accent","cr":7.29,"c":[["Warm Gray","#a1a39a"],["Black","#111314"]]},{"id":"SW-070","n":70,"p":"dark-leaning","m":"dark-ground-accent","cr":1.95,"c":[["Raw Sienna","#bb7125"],["Lincoln Green","#555832"]]},{"id":"SW-071","n":71,"p":"balanced","m":"dark-ground-accent","cr":3.1,"c":[["Pompeian Red","#ab2439"],["Ochraceous Salmon","#d8a37b"]]},{"id":"SW-072","n":72,"p":"light-leaning","m":"editorial-light-accent","cr":1.34,"c":[["Sulpher Yellow","#f5ecc2"],["Pale King's Blue","#a7d4e4"]]},{"id":"SW-073","n":73,"p":"dark-leaning","m":"dark-ground-accent","cr":2.57,"c":[["Pale Raw Umber","#71502f"],["Rainette Green","#8fa071"]]},{"id":"SW-074","n":74,"p":"balanced","m":"editorial-light-accent","cr":2.59,"c":[["Turquoise Green","#b5decc"],["Green Blue","#099197"]]},{"id":"SW-075","n":75,"p":"balanced","m":"high-contrast-ready","cr":5.79,"c":[["Pale King's Blue","#a7d4e4"],["Violet Blue","#40456a"]]},{"id":"SW-076","n":76,"p":"light-leaning","m":"editorial-light-accent","cr":2.22,"c":[["Pale Lemon Yellow","#ffefae"],["Warm Gray","#a1a39a"]]},{"id":"SW-077","n":77,"p":"dark-leaning","m":"dark-ground-accent","cr":2.27,"c":[["Eugenia Red | B","#da525d"],["Vandar Poel's Blue","#064f6e"]]},{"id":"SW-078","n":78,"p":"balanced","m":"editorial-light-accent","cr":1.11,"c":[["Pinkish Cinnamon","#eeb480"],["Venice Green","#62c6bf"]]},{"id":"SW-079","n":79,"p":"dark-leaning","m":"dark-ground-accent","cr":2.57,"c":[["Madder Brown","#762c19"],["Green Blue","#099197"]]},{"id":"SW-080","n":80,"p":"balanced","m":"editorial-light-accent","cr":3.29,"c":[["Sulpher Yellow","#f5ecc2"],["Light Mauve","#9a72aa"]]},{"id":"SW-081","n":81,"p":"balanced","m":"editorial-light-accent","cr":1.23,"c":[["Golden Yellow","#f3a257"],["Warm Gray","#a1a39a"]]},{"id":"SW-082","n":82,"p":"dark-leaning","m":"dark-ground-accent","cr":1.44,"c":[["Hay's Russet","#793327"],["Dusky Madder Violet","#4e1d4c"]]},{"id":"SW-083","n":83,"p":"balanced","m":"high-contrast-ready","cr":5.09,"c":[["Olive Buff","#c1c494"],["Violet Blue","#40456a"]]},{"id":"SW-084","n":84,"p":"balanced","m":"high-contrast-ready","cr":10.46,"c":[["Seashell Pink","#fdd4bd"],["Deep Slate Green","#112f2c"]]},{"id":"SW-085","n":85,"p":"dark-leaning","m":"dark-ground-accent","cr":1.36,"c":[["Vinaceous Tawny","#c56127"],["Antwarp Blue","#007190"]]},{"id":"SW-086","n":86,"p":"balanced","m":"dark-ground-accent","cr":1.45,"c":[["Raw Sienna","#bb7125"],["Sea Green","#00b49b"]]},{"id":"SW-087","n":87,"p":"balanced","m":"editorial-light-accent","cr":1.27,"c":[["Corinthian Pink","#f8b6ba"],["Citron Yellow","#b2b73e"]]},{"id":"SW-088","n":88,"p":"balanced","m":"editorial-light-accent","cr":3.91,"c":[["Seashell Pink","#fdd4bd"],["Blue","#006eb8"]]},{"id":"SW-089","n":89,"p":"balanced","m":"dark-ground-accent","cr":4.33,"c":[["Yellow Orange","#f99d1b"],["Violet Blue","#40456a"]]},{"id":"SW-090","n":90,"p":"balanced","m":"dark-ground-accent","cr":1.6,"c":[["Eosine Pink","#f37f94"],["Aconite Violet","#a36aa5"]]},{"id":"SW-091","n":91,"p":"dark-leaning","m":"dark-ground-accent","cr":2.17,"c":[["Vistoris Lake","#6d4145"],["Orange Rufous","#c16b27"]]},{"id":"SW-092","n":92,"p":"balanced","m":"editorial-light-accent","cr":1.56,"c":[["Coral Red","#f58e84"],["Benzol Green","#00978d"]]},{"id":"SW-093","n":93,"p":"balanced","m":"editorial-light-accent","cr":1.5,"c":[["Citrine","#b09f36"],["Light Glaucous Blue","#a5c8d1"]]},{"id":"SW-094","n":94,"p":"balanced","m":"high-contrast-ready","cr":6.51,"c":[["Ivory Buff","#ebd3a2"],["Dusky Green","#004f46"]]},{"id":"SW-095","n":95,"p":"dark-leaning","m":"dark-ground-accent","cr":1.95,"c":[["Hay's Russet","#793327"],["Dull Violet Black","#1e0e3f"]]},{"id":"SW-096","n":96,"p":"balanced","m":"editorial-light-accent","cr":2.19,"c":[["Yellow Ocher","#e2b540"],["Olive","#837e31"]]},{"id":"SW-097","n":97,"p":"balanced","m":"editorial-light-accent","cr":2.64,"c":[["Corinthian Pink","#f8b6ba"],["Etruscan Red","#c55347"]]},{"id":"SW-098","n":98,"p":"dark-leaning","m":"dark-ground-accent","cr":1.06,"c":[["Madder Brown","#762c19"],["Violet Blue","#40456a"]]},{"id":"SW-099","n":99,"p":"balanced","m":"editorial-light-accent","cr":3.19,"c":[["Pale Lemon Yellow","#ffefae"],["Cerulian Blue","#0093a5"]]},{"id":"SW-100","n":100,"p":"dark-leaning","m":"dark-ground-accent","cr":1.23,"c":[["Buffy Citrine","#96874d"],["Dull Blue Violet","#80719e"]]},{"id":"SW-101","n":101,"p":"balanced","m":"high-contrast-ready","cr":5.2,"c":[["Cameo Pink","#e0b3b6"],["Deep Lyons Blue","#1c4286"]]},{"id":"SW-102","n":102,"p":"balanced","m":"editorial-light-accent","cr":2.66,"c":[["Ivory Buff","#ebd3a2"],["Orange Rufous","#c16b27"]]},{"id":"SW-103","n":103,"p":"dark-leaning","m":"dark-ground-accent","cr":3.69,"c":[["Cinnamon Rufous","#c27544"],["Dusky Madder Violet","#4e1d4c"]]},{"id":"SW-104","n":104,"p":"balanced","m":"high-contrast-ready","cr":5.82,"c":[["Carmine Red","#a62c37"],["Sulpher Yellow","#f5ecc2"]]},{"id":"SW-105","n":105,"p":"balanced","m":"editorial-light-accent","cr":1.83,"c":[["Cameo Pink","#e0b3b6"],["Chromium Green","#719470"]]},{"id":"SW-106","n":106,"p":"dark-leaning","m":"dark-ground-accent","cr":3.16,"c":[["Antwarp Blue","#007190"],["Dull Violet Black","#1e0e3f"]]},{"id":"SW-107","n":107,"p":"balanced","m":"editorial-light-accent","cr":2.97,"c":[["Apricot Yellow","#ffdd00"],["Light Grayish Olive","#848061"]]},{"id":"SW-108","n":108,"p":"dark-leaning","m":"dark-ground-accent","cr":2.39,"c":[["Eosine Pink","#f37f94"],["Brick Red","#a84222"]]},{"id":"SW-109","n":109,"p":"balanced","m":"high-contrast-ready","cr":7.17,"c":[["Pale Lemon Yellow","#ffefae"],["Blackish Olive","#42533e"]]},{"id":"SW-110","n":110,"p":"dark-leaning","m":"dark-ground-accent","cr":1.49,"c":[["Brown","#7c4226"],["Vandyke Brown","#4b3317"]]},{"id":"SW-111","n":111,"p":"light-leaning","m":"editorial-light-accent","cr":1.46,"c":[["Pale Lemon Yellow","#ffefae"],["Yellow Green","#afd472"]]},{"id":"SW-112","n":112,"p":"dark-leaning","m":"dark-ground-accent","cr":7.21,"c":[["Grenadine Pink","#f48067"],["Black","#111314"]]},{"id":"SW-113","n":113,"p":"balanced","m":"high-contrast-ready","cr":8.58,"c":[["Seashell Pink","#fdd4bd"],["Vandyke Brown","#4b3317"]]},{"id":"SW-114","n":114,"p":"balanced","m":"editorial-light-accent","cr":3.08,"c":[["Orange Yellow","#fcb315"],["Antwarp Blue","#007190"]]},{"id":"SW-115","n":115,"p":"balanced","m":"editorial-light-accent","cr":2.71,"c":[["Naples Yellow","#fbe6a0"],["Peach Red","#f15a30"]]},{"id":"SW-116","n":116,"p":"balanced","m":"high-contrast-ready","cr":3.52,"c":[["Cameo Pink","#e0b3b6"],["Blue Violet","#6450a1"]]},{"id":"SW-117","n":117,"p":"dark-leaning","m":"dark-ground-accent","cr":3.29,"c":[["Carmine","#cc1236"],["Black","#111314"]]},{"id":"SW-118","n":118,"p":"balanced","m":"high-contrast-ready","cr":6.11,"c":[["Yellow Ocher","#e2b540"],["Vandyke Brown","#4b3317"]]},{"id":"SW-119","n":119,"p":"balanced","m":"high-contrast-ready","cr":7.17,"c":[["Light Glaucous Blue","#a5c8d1"],["Dark Tyrian Blue","#12354e"]]},{"id":"SW-120","n":120,"p":"balanced","m":"high-contrast-ready","cr":3.71,"c":[["Cameo Pink","#e0b3b6"],["Pompeian Red","#ab2439"]]},{"id":"SW-121","n":121,"p":"dark-leaning","m":"dark-ground-accent","cr":3.55,"c":[["Brown","#7c4226"],["Ochraceous Salmon","#d8a37b"],["Lincoln Green","#555832"]]},{"id":"SW-122","n":122,"p":"balanced","m":"editorial-light-accent","cr":3.46,"c":[["Carmine","#cc1236"],["Cream Yellow","#fdbf68"],["Benzol Green","#00978d"]]},{"id":"SW-123","n":123,"p":"balanced","m":"high-contrast-ready","cr":6.16,"c":[["Coral Red","#f58e84"],["Lemon Yellow","#f8ed43"],["Taupe Brown","#7a4456"]]},{"id":"SW-124","n":124,"p":"balanced","m":"high-contrast-ready","cr":4.91,"c":[["Pale Burnt Lake","#802626"],["Yellow Ocher","#e2b540"],["Olive Yellow","#a6a159"]]},{"id":"SW-125","n":125,"p":"balanced","m":"high-contrast-ready","cr":4.6,"c":[["Fawn","#d1b0a7"],["Cerulian Blue","#0093a5"],["Violet Blue","#40456a"]]},{"id":"SW-126","n":126,"p":"balanced","m":"high-contrast-ready","cr":6.62,"c":[["Ivory Buff","#ebd3a2"],["Yellow Ocher","#e2b540"],["Deep Lyons Blue","#1c4286"]]},{"id":"SW-127","n":127,"p":"balanced","m":"editorial-light-accent","cr":3.55,"c":[["Cinnamon Buff","#fdc57e"],["Pistachio Green","#648f7b"],["Dark Soft Violet","#66629c"]]},{"id":"SW-128","n":128,"p":"balanced","m":"editorial-light-accent","cr":2.31,"c":[["Corinthian Pink","#f8b6ba"],["Venice Green","#62c6bf"],["Light Mauve","#9a72aa"]]},{"id":"SW-129","n":129,"p":"balanced","m":"editorial-light-accent","cr":2.31,"c":[["Apricot Yellow","#ffdd00"],["Khaki","#bc892b"],["Salvia Blue","#97acc8"]]},{"id":"SW-130","n":130,"p":"dark-leaning","m":"dark-ground-accent","cr":2.28,"c":[["Raw Sienna","#bb7125"],["Carmine Red","#a62c37"],["Violet","#4f4086"]]},{"id":"SW-131","n":131,"p":"dark-leaning","m":"dark-ground-accent","cr":1.07,"c":[["Raw Sienna","#bb7125"],["English Red","#d96629"],["Peacock Blue","#00939b"]]},{"id":"SW-132","n":132,"p":"balanced","m":"editorial-light-accent","cr":2.25,"c":[["Sulpher Yellow","#f5ecc2"],["Golden Yellow","#f3a257"],["Citrine","#b09f36"]]},{"id":"SW-133","n":133,"p":"balanced","m":"dark-ground-accent","cr":3.6,"c":[["Vandyke Red","#82241f"],["Citrine","#b09f36"],["Sea Green","#00b49b"]]},{"id":"SW-134","n":134,"p":"dark-leaning","m":"dark-ground-accent","cr":4.36,"c":[["Eosine Pink","#f37f94"],["Light Mauve","#9a72aa"],["Red Violet","#59256a"]]},{"id":"SW-135","n":135,"p":"balanced","m":"editorial-light-accent","cr":4.46,"c":[["Sulpher Yellow","#f5ecc2"],["Cossack Green","#437742"],["Salvia Blue","#97acc8"]]},{"id":"SW-136","n":136,"p":"dark-leaning","m":"dark-ground-accent","cr":2.86,"c":[["Scarlet","#cb2f43"],["Dull Viridian Green","#009465"],["Red Violet","#59256a"]]},{"id":"SW-137","n":137,"p":"balanced","m":"editorial-light-accent","cr":2.86,"c":[["Etruscan Red","#c55347"],["Cinnamon Buff","#fdc57e"],["Pistachio Green","#648f7b"]]},{"id":"SW-138","n":138,"p":"light-leaning","m":"editorial-light-accent","cr":1.7,"c":[["Golden Yellow","#f3a257"],["Lemon Yellow","#f8ed43"],["Venice Green","#62c6bf"]]},{"id":"SW-139","n":139,"p":"balanced","m":"high-contrast-ready","cr":9.87,"c":[["Salvia Blue","#97acc8"],["Deep Indigo","#051230"],["Neutral Gray","#b6bfc1"]]},{"id":"SW-140","n":140,"p":"dark-leaning","m":"high-contrast-ready","cr":4.81,"c":[["Golden Yellow","#f3a257"],["Antwarp Blue","#007190"],["Slate Color","#34454c"]]},{"id":"SW-141","n":141,"p":"balanced","m":"high-contrast-ready","cr":7.59,"c":[["Orange","#f37420"],["Yellow Green","#afd472"],["Dark Tyrian Blue","#12354e"]]},{"id":"SW-142","n":142,"p":"balanced","m":"dark-ground-accent","cr":2.54,"c":[["Hydrangea Red","#a94151"],["Sulphine Yellow","#c19f2c"],["Salvia Blue","#97acc8"]]},{"id":"SW-143","n":143,"p":"balanced","m":"dark-ground-accent","cr":2.1,"c":[["Blue","#006eb8"],["Lilac","#b984af"],["Warm Gray","#a1a39a"]]},{"id":"SW-144","n":144,"p":"dark-leaning","m":"dark-ground-accent","cr":6.5,"c":[["Rosolanc Purple","#b73f74"],["Orange","#f37420"],["Black","#111314"]]},{"id":"SW-145","n":145,"p":"dark-leaning","m":"dark-ground-accent","cr":8.18,"c":[["Brown","#7c4226"],["Citron Yellow","#b2b73e"],["Dull Violet Black","#1e0e3f"]]},{"id":"SW-146","n":146,"p":"dark-leaning","m":"dark-ground-accent","cr":2.21,"c":[["Khaki","#bc892b"],["Deep Grayish Olive","#635a3a"],["Diamine Green","#1a7444"]]},{"id":"SW-147","n":147,"p":"balanced","m":"high-contrast-ready","cr":6.43,"c":[["Spinel Red","#f27291"],["Vandyke Red","#82241f"],["Turquoise Green","#b5decc"]]},{"id":"SW-148","n":148,"p":"balanced","m":"editorial-light-accent","cr":2.03,"c":[["Olive Ocher","#d6b43e"],["Orange Yellow","#fcb315"],["Cerulian Blue","#0093a5"]]},{"id":"SW-149","n":149,"p":"balanced","m":"high-contrast-ready","cr":7.13,"c":[["Olive Ocher","#d6b43e"],["Orange","#f37420"],["Deep Slate Green","#112f2c"]]},{"id":"SW-150","n":150,"p":"light-leaning","m":"editorial-light-accent","cr":1.57,"c":[["Seashell Pink","#fdd4bd"],["Citron Yellow","#b2b73e"],["Glaucous Green","#b4cdc2"]]},{"id":"SW-151","n":151,"p":"balanced","m":"high-contrast-ready","cr":7.51,"c":[["Sulpher Yellow","#f5ecc2"],["Yellow Orange","#f99d1b"],["Vandar Poel's Blue","#064f6e"]]},{"id":"SW-152","n":152,"p":"balanced","m":"high-contrast-ready","cr":5.09,"c":[["Etruscan Red","#c55347"],["Hay's Russet","#793327"],["Light Glaucous Blue","#a5c8d1"]]},{"id":"SW-153","n":153,"p":"balanced","m":"editorial-light-accent","cr":1.4,"c":[["Eosine Pink","#f37f94"],["Orange Yellow","#fcb315"],["Citron Yellow","#b2b73e"]]},{"id":"SW-154","n":154,"p":"balanced","m":"editorial-light-accent","cr":4.84,"c":[["Carmine","#cc1236"],["Yellow","#fff200"],["Blue","#006eb8"]]},{"id":"SW-155","n":155,"p":"dark-leaning","m":"dark-ground-accent","cr":5.12,"c":[["Jasper Red","#eb5324"],["Benzol Green","#00978d"],["Deep Indigo","#051230"]]},{"id":"SW-156","n":156,"p":"balanced","m":"high-contrast-ready","cr":4.98,"c":[["Olive Ocher","#d6b43e"],["Cobalt Green","#96d1aa"],["Violet","#4f4086"]]},{"id":"SW-157","n":157,"p":"dark-leaning","m":"high-contrast-ready","cr":5.16,"c":[["Pansy Purple","#7d133a"],["Olive Ocher","#d6b43e"],["Olympic Blue","#5a82b3"]]},{"id":"SW-158","n":158,"p":"balanced","m":"editorial-light-accent","cr":2.9,"c":[["Lemon Yellow","#f8ed43"],["Cinnamon Rufous","#c27544"],["Night Green","#87c540"]]},{"id":"SW-159","n":159,"p":"balanced","m":"editorial-light-accent","cr":1.69,"c":[["Khaki","#bc892b"],["Calamine BLue","#78cdd0"],["Grayish Lavender - A","#b5b1d8"]]},{"id":"SW-160","n":160,"p":"dark-leaning","m":"dark-ground-accent","cr":2.86,"c":[["Sulphine Yellow","#c19f2c"],["Pale Raw Umber","#71502f"],["Dark Medici Blue","#547076"]]},{"id":"SW-161","n":161,"p":"dark-leaning","m":"high-contrast-ready","cr":4.31,"c":[["Brown","#7c4226"],["Pinkish Cinnamon","#eeb480"],["Helvetia Blue","#005b8d"]]},{"id":"SW-162","n":162,"p":"balanced","m":"dark-ground-accent","cr":1.19,"c":[["Old Rose","#d46d7a"],["Rainette Green","#8fa071"],["Lilac","#b984af"]]},{"id":"SW-163","n":163,"p":"balanced","m":"editorial-light-accent","cr":4.14,"c":[["Apricot Yellow","#ffdd00"],["Turquoise Green","#b5decc"],["Antwarp Blue","#007190"]]},{"id":"SW-164","n":164,"p":"balanced","m":"high-contrast-ready","cr":4.81,"c":[["Red Orange","#dd4027"],["Orange Yellow","#fcb315"],["Violet","#4f4086"]]},{"id":"SW-165","n":165,"p":"balanced","m":"high-contrast-ready","cr":4.53,"c":[["Cameo Pink","#e0b3b6"],["Spinel Red","#f27291"],["Vistoris Lake","#6d4145"]]},{"id":"SW-166","n":166,"p":"balanced","m":"high-contrast-ready","cr":11.55,"c":[["Grenadine Pink","#f48067"],["Naples Yellow","#fbe6a0"],["Deep Slate Green","#112f2c"]]},{"id":"SW-167","n":167,"p":"balanced","m":"high-contrast-ready","cr":5.6,"c":[["Ecru","#c2ae93"],["Pale King's Blue","#a7d4e4"],["Vandar Poel's Blue","#064f6e"]]},{"id":"SW-168","n":168,"p":"balanced","m":"high-contrast-ready","cr":7.31,"c":[["Lemon Yellow","#f8ed43"],["Vandar Poel's Blue","#064f6e"],["Veronia Purple","#8c4c62"]]},{"id":"SW-169","n":169,"p":"light-leaning","m":"editorial-light-accent","cr":2.22,"c":[["Corinthian Pink","#f8b6ba"],["Pale Lemon Yellow","#ffefae"],["Warm Gray","#a1a39a"]]},{"id":"SW-170","n":170,"p":"dark-leaning","m":"high-contrast-ready","cr":6.11,"c":[["Rosolanc Purple","#b73f74"],["Orange Yellow","#fcb315"],["Red Violet","#59256a"]]},{"id":"SW-171","n":171,"p":"balanced","m":"high-contrast-ready","cr":5.6,"c":[["Pale Burnt Lake","#802626"],["Yellow Orange","#f99d1b"],["Glaucous Green","#b4cdc2"]]},{"id":"SW-172","n":172,"p":"dark-leaning","m":"dark-ground-accent","cr":3.12,"c":[["Cinnamon Rufous","#c27544"],["Antwarp Blue","#007190"],["Red Violet","#59256a"]]},{"id":"SW-173","n":173,"p":"balanced","m":"high-contrast-ready","cr":8.02,"c":[["Lemon Yellow","#f8ed43"],["Madder Brown","#762c19"],["Turquoise Green","#b5decc"]]},{"id":"SW-174","n":174,"p":"balanced","m":"high-contrast-ready","cr":4.44,"c":[["Corinthian Pink","#f8b6ba"],["Grayish Lavender - B","#c0a9b3"],["Taupe Brown","#7a4456"]]},{"id":"SW-175","n":175,"p":"balanced","m":"high-contrast-ready","cr":3.62,"c":[["Pinkish Cinnamon","#eeb480"],["Olive Buff","#c1c494"],["Blue Violet","#6450a1"]]},{"id":"SW-176","n":176,"p":"light-leaning","m":"editorial-light-accent","cr":1.34,"c":[["Hermosa Pink","#f9c1ce"],["Seashell Pink","#fdd4bd"],["Calamine BLue","#78cdd0"]]},{"id":"SW-177","n":177,"p":"balanced","m":"high-contrast-ready","cr":4.61,"c":[["Pale Burnt Lake","#802626"],["Buffy Citrine","#96874d"],["Grayish Lavender - A","#b5b1d8"]]},{"id":"SW-178","n":178,"p":"balanced","m":"editorial-light-accent","cr":2.61,"c":[["Ivory Buff","#ebd3a2"],["Light Glaucous Blue","#a5c8d1"],["Green Blue","#099197"]]},{"id":"SW-179","n":179,"p":"dark-leaning","m":"high-contrast-ready","cr":4.66,"c":[["Red Orange","#dd4027"],["Golden Yellow","#f3a257"],["Deep Lyons Blue","#1c4286"]]},{"id":"SW-180","n":180,"p":"balanced","m":"editorial-light-accent","cr":2.51,"c":[["Cinnamon Buff","#fdc57e"],["Light Mauve","#9a72aa"],["Neutral Gray","#b6bfc1"]]},{"id":"SW-181","n":181,"p":"dark-leaning","m":"dark-ground-accent","cr":2.0,"c":[["Carmine Red","#a62c37"],["Violet","#4f4086"],["Cotinga Purple","#501345"]]},{"id":"SW-182","n":182,"p":"dark-leaning","m":"dark-ground-accent","cr":4.84,"c":[["Raw Sienna","#bb7125"],["Vandyke Brown","#4b3317"],["Deep Indigo","#051230"]]},{"id":"SW-183","n":183,"p":"dark-leaning","m":"dark-ground-accent","cr":2.31,"c":[["Deep Violet / Plumbeous","#70727c"],["Veronia Purple","#8c4c62"],["Red Violet","#59256a"]]},{"id":"SW-184","n":184,"p":"balanced","m":"editorial-light-accent","cr":2.74,"c":[["Spinel Red","#f27291"],["Ivory Buff","#ebd3a2"],["Light Grayish Olive","#848061"]]},{"id":"SW-185","n":185,"p":"balanced","m":"editorial-light-accent","cr":3.87,"c":[["Light Brown Drab","#b59392"],["Etruscan Red","#c55347"],["Pale Lemon Yellow","#ffefae"]]},{"id":"SW-186","n":186,"p":"dark-leaning","m":"dark-ground-accent","cr":4.08,"c":[["Hay's Russet","#793327"],["Ochraceous Salmon","#d8a37b"],["Blue","#006eb8"]]},{"id":"SW-187","n":187,"p":"dark-leaning","m":"dark-ground-accent","cr":3.32,"c":[["Helvetia Blue","#005b8d"],["Grayish Lavender - B","#c0a9b3"],["Aconite Violet","#a36aa5"]]},{"id":"SW-188","n":188,"p":"balanced","m":"editorial-light-accent","cr":1.61,"c":[["Rainette Green","#8fa071"],["Salvia Blue","#97acc8"],["Cobalt Green","#96d1aa"]]},{"id":"SW-189","n":189,"p":"balanced","m":"high-contrast-ready","cr":11.15,"c":[["Lemon Yellow","#f8ed43"],["Deep Slate Olive","#253122"],["Venice Green","#62c6bf"]]},{"id":"SW-190","n":190,"p":"balanced","m":"high-contrast-ready","cr":12.74,"c":[["Ivory Buff","#ebd3a2"],["English Red","#d96629"],["Black","#111314"]]},{"id":"SW-191","n":191,"p":"balanced","m":"editorial-light-accent","cr":2.78,"c":[["Light Brown Drab","#b59392"],["Yellow Ocher","#e2b540"],["Blue","#006eb8"]]},{"id":"SW-192","n":192,"p":"balanced","m":"high-contrast-ready","cr":7.18,"c":[["Cream Yellow","#fdbf68"],["Vandyke Brown","#4b3317"],["Deep Violet / Plumbeous","#70727c"]]},{"id":"SW-193","n":193,"p":"balanced","m":"editorial-light-accent","cr":3.16,"c":[["Grenadine Pink","#f48067"],["Naples Yellow","#fbe6a0"],["Light Porcelain Green","#00908a"]]},{"id":"SW-194","n":194,"p":"balanced","m":"editorial-light-accent","cr":2.9,"c":[["Jasper Red","#eb5324"],["Seashell Pink","#fdd4bd"],["Olympic Blue","#5a82b3"]]},{"id":"SW-195","n":195,"p":"light-leaning","m":"editorial-light-accent","cr":2.4,"c":[["Spinel Red","#f27291"],["Pale Lemon Yellow","#ffefae"],["Neutral Gray","#b6bfc1"]]},{"id":"SW-196","n":196,"p":"balanced","m":"high-contrast-ready","cr":4.11,"c":[["Citron Yellow","#b2b73e"],["Pale King's Blue","#a7d4e4"],["Blue Violet","#6450a1"]]},{"id":"SW-197","n":197,"p":"balanced","m":"editorial-light-accent","cr":2.96,"c":[["Eosine Pink","#f37f94"],["Dark Soft Violet","#66629c"],["Neutral Gray","#b6bfc1"]]},{"id":"SW-198","n":198,"p":"balanced","m":"editorial-light-accent","cr":3.87,"c":[["Burnt Sienna","#ae5224"],["Apricot Yellow","#ffdd00"],["Green","#489b6e"]]},{"id":"SW-199","n":199,"p":"dark-leaning","m":"dark-ground-accent","cr":1.96,"c":[["Ochre Red","#ab544d"],["Light Brownish Olive","#806e4b"],["Deep Lyons Blue","#1c4286"]]},{"id":"SW-200","n":200,"p":"balanced","m":"high-contrast-ready","cr":3.82,"c":[["Carmine Red","#a62c37"],["Olive Buff","#c1c494"],["Chromium Green","#719470"]]},{"id":"SW-201","n":201,"p":"balanced","m":"editorial-light-accent","cr":2.4,"c":[["Grenadine Pink","#f48067"],["Olive","#837e31"],["Cobalt Green","#96d1aa"]]},{"id":"SW-202","n":202,"p":"balanced","m":"high-contrast-ready","cr":6.8,"c":[["Turquoise Green","#b5decc"],["Cobalt Green","#96d1aa"],["Slate Color","#34454c"]]},{"id":"SW-203","n":203,"p":"balanced","m":"high-contrast-ready","cr":6.44,"c":[["Pale Lemon Yellow","#ffefae"],["Vinaceous Cinnamon","#eea78c"],["Lincoln Green","#555832"]]},{"id":"SW-204","n":204,"p":"balanced","m":"editorial-light-accent","cr":2.96,"c":[["Rosolanc Purple","#b73f74"],["Cinnamon Rufous","#c27544"],["Light Glaucous Blue","#a5c8d1"]]},{"id":"SW-205","n":205,"p":"dark-leaning","m":"high-contrast-ready","cr":4.74,"c":[["Pale Burnt Lake","#802626"],["Vinaceous Cinnamon","#eea78c"],["Violet","#4f4086"]]},{"id":"SW-206","n":206,"p":"balanced","m":"editorial-light-accent","cr":2.09,"c":[["Corinthian Pink","#f8b6ba"],["Golden Yellow","#f3a257"],["Cinnamon Rufous","#c27544"]]},{"id":"SW-207","n":207,"p":"balanced","m":"high-contrast-ready","cr":11.04,"c":[["Sudan Brown","#a36752"],["Glaucous Green","#b4cdc2"],["Black","#111314"]]},{"id":"SW-208","n":208,"p":"balanced","m":"editorial-light-accent","cr":4.69,"c":[["Sulpher Yellow","#f5ecc2"],["Green Blue","#099197"],["Antwarp Blue","#007190"]]},{"id":"SW-209","n":209,"p":"balanced","m":"editorial-light-accent","cr":1.59,"c":[["Ivory Buff","#ebd3a2"],["Yellow Orange","#f99d1b"],["Salvia Blue","#97acc8"]]},{"id":"SW-210","n":210,"p":"balanced","m":"high-contrast-ready","cr":6.08,"c":[["Cinnamon Buff","#fdc57e"],["Lemon Yellow","#f8ed43"],["Lincoln Green","#555832"]]},{"id":"SW-211","n":211,"p":"dark-leaning","m":"dark-ground-accent","cr":7.73,"c":[["Apricot Orange","#f68c50"],["Olive Yellow","#a6a159"],["Deep Indigo","#051230"]]},{"id":"SW-212","n":212,"p":"dark-leaning","m":"dark-ground-accent","cr":2.97,"c":[["Pompeian Red","#ab2439"],["Orange Citrine","#986f2d"],["Salvia Blue","#97acc8"]]},{"id":"SW-213","n":213,"p":"light-leaning","m":"editorial-light-accent","cr":1.48,"c":[["Vinaceous Cinnamon","#eea78c"],["Apricot Yellow","#ffdd00"],["Pale King's Blue","#a7d4e4"]]},{"id":"SW-214","n":214,"p":"balanced","m":"high-contrast-ready","cr":5.96,"c":[["Ivory Buff","#ebd3a2"],["Sudan Brown","#a36752"],["Violet","#4f4086"]]},{"id":"SW-215","n":215,"p":"balanced","m":"editorial-light-accent","cr":3.27,"c":[["Cream Yellow","#fdbf68"],["Blue","#006eb8"],["Eupatorium Purple","#bf5892"]]},{"id":"SW-216","n":216,"p":"dark-leaning","m":"dark-ground-accent","cr":5.49,"c":[["Jasper Red","#eb5324"],["Green","#489b6e"],["Black","#111314"]]},{"id":"SW-217","n":217,"p":"dark-leaning","m":"dark-ground-accent","cr":4.25,"c":[["Pale Burnt Lake","#802626"],["Ochraceous Salmon","#d8a37b"],["Diamine Green","#1a7444"]]},{"id":"SW-218","n":218,"p":"dark-leaning","m":"high-contrast-ready","cr":3.56,"c":[["Helvetia Blue","#005b8d"],["Grayish Lavender - A","#b5b1d8"],["Deep Violet / Plumbeous","#70727c"]]},{"id":"SW-219","n":219,"p":"dark-leaning","m":"dark-ground-accent","cr":2.8,"c":[["Jasper Red","#eb5324"],["Chromium Green","#719470"],["Dusky Green","#004f46"]]},{"id":"SW-220","n":220,"p":"dark-leaning","m":"dark-ground-accent","cr":2.82,"c":[["Pomegranite Purple","#b71f57"],["Ochraceous Salmon","#d8a37b"],["Aconite Violet","#a36aa5"]]},{"id":"SW-221","n":221,"p":"dark-leaning","m":"high-contrast-ready","cr":9.94,"c":[["Carmine Red","#a62c37"],["Neutral Gray","#b6bfc1"],["Black","#111314"]]},{"id":"SW-222","n":222,"p":"balanced","m":"editorial-light-accent","cr":2.02,"c":[["Yellow Ocher","#e2b540"],["Yellow Orange","#f99d1b"],["Orange Rufous","#c16b27"]]},{"id":"SW-223","n":223,"p":"balanced","m":"editorial-light-accent","cr":1.89,"c":[["Light Brown Drab","#b59392"],["Ochraceous Salmon","#d8a37b"],["Turquoise Green","#b5decc"]]},{"id":"SW-224","n":224,"p":"dark-leaning","m":"dark-ground-accent","cr":2.72,"c":[["Spinel Red","#f27291"],["Dark Medici Blue","#547076"],["Taupe Brown","#7a4456"]]},{"id":"SW-225","n":225,"p":"dark-leaning","m":"dark-ground-accent","cr":1.68,"c":[["Carmine","#cc1236"],["Dusky Green","#004f46"],["Dark Slate Purple","#704357"]]},{"id":"SW-226","n":226,"p":"dark-leaning","m":"high-contrast-ready","cr":5.32,"c":[["Vistoris Lake","#6d4145"],["Cream Yellow","#fdbf68"],["Violet","#4f4086"]]},{"id":"SW-227","n":227,"p":"balanced","m":"editorial-light-accent","cr":2.37,"c":[["Hermosa Pink","#f9c1ce"],["Light Glaucous Blue","#a5c8d1"],["Cerulian Blue","#0093a5"]]},{"id":"SW-228","n":228,"p":"balanced","m":"high-contrast-ready","cr":6.0,"c":[["Carmine Red","#a62c37"],["Pale Lemon Yellow","#ffefae"],["Neutral Gray","#b6bfc1"]]},{"id":"SW-229","n":229,"p":"balanced","m":"high-contrast-ready","cr":7.27,"c":[["Golden Yellow","#f3a257"],["Deep Slate Olive","#253122"],["Neutral Gray","#b6bfc1"]]},{"id":"SW-230","n":230,"p":"balanced","m":"editorial-light-accent","cr":1.76,"c":[["Grenadine Pink","#f48067"],["Turquoise Green","#b5decc"],["Cobalt Green","#96d1aa"]]},{"id":"SW-231","n":231,"p":"balanced","m":"high-contrast-ready","cr":4.88,"c":[["Cameo Pink","#e0b3b6"],["Hay's Russet","#793327"],["Olympic Blue","#5a82b3"]]},{"id":"SW-232","n":232,"p":"dark-leaning","m":"high-contrast-ready","cr":10.1,"c":[["Carmine","#cc1236"],["Pinkish Cinnamon","#eeb480"],["Deep Indigo","#051230"]]},{"id":"SW-233","n":233,"p":"dark-leaning","m":"dark-ground-accent","cr":2.58,"c":[["Carmine Red","#a62c37"],["Buffy Citrine","#96874d"],["Violet Blue","#40456a"]]},{"id":"SW-234","n":234,"p":"balanced","m":"high-contrast-ready","cr":4.66,"c":[["Cinnamon Buff","#fdc57e"],["Pale Raw Umber","#71502f"],["Pale King's Blue","#a7d4e4"]]},{"id":"SW-235","n":235,"p":"balanced","m":"editorial-light-accent","cr":1.5,"c":[["Ivory Buff","#ebd3a2"],["Yellow Orange","#f99d1b"],["Grayish Lavender - B","#c0a9b3"]]},{"id":"SW-236","n":236,"p":"dark-leaning","m":"dark-ground-accent","cr":3.11,"c":[["Khaki","#bc892b"],["Deep Lyons Blue","#1c4286"],["Purple Drab","#84565b"]]},{"id":"SW-237","n":237,"p":"dark-leaning","m":"dark-ground-accent","cr":4.22,"c":[["Carmine Red","#a62c37"],["Madder Brown","#762c19"],["Salvia Blue","#97acc8"]]},{"id":"SW-238","n":238,"p":"balanced","m":"dark-ground-accent","cr":6.21,"c":[["Ochraceous Salmon","#d8a37b"],["Cotinga Purple","#501345"],["Warm Gray","#a1a39a"]]},{"id":"SW-239","n":239,"p":"balanced","m":"editorial-light-accent","cr":1.65,"c":[["Light Brown Drab","#b59392"],["Pyrite Yellow","#cab356"],["Glaucous Green","#b4cdc2"]]},{"id":"SW-240","n":240,"p":"balanced","m":"editorial-light-accent","cr":3.14,"c":[["Fresh Color","#f6917e"],["Yellow","#fff200"],["Cerulian Blue","#0093a5"]]},{"id":"SW-241","n":241,"p":"balanced","m":"editorial-light-accent","cr":4.6,"c":[["Red Orange","#dd4027"],["Pale Lemon Yellow","#ffefae"],["Isabella Color","#c5a56e"],["Dark Medici Blue","#547076"]]},{"id":"SW-242","n":242,"p":"dark-leaning","m":"dark-ground-accent","cr":7.34,"c":[["Eosine Pink","#f37f94"],["Burnt Sienna","#ae5224"],["Diamine Green","#1a7444"],["Black","#111314"]]},{"id":"SW-243","n":243,"p":"balanced","m":"high-contrast-ready","cr":6.84,"c":[["Raw Sienna","#bb7125"],["Ivory Buff","#ebd3a2"],["Olive Green","#6b7140"],["Slate Color","#34454c"]]},{"id":"SW-244","n":244,"p":"dark-leaning","m":"dark-ground-accent","cr":2.01,"c":[["Light Brown Drab","#b59392"],["Vinaceous Tawny","#c56127"],["Andover Green","#6d7e77"],["Antwarp Blue","#007190"]]},{"id":"SW-245","n":245,"p":"dark-leaning","m":"dark-ground-accent","cr":3.71,"c":[["Carmine Red","#a62c37"],["Oil Green","#819238"],["Dark Tyrian Blue","#12354e"],["Slate Color","#34454c"]]},{"id":"SW-246","n":246,"p":"balanced","m":"editorial-light-accent","cr":5.09,"c":[["Corinthian Pink","#f8b6ba"],["Brick Red","#a84222"],["Sulpher Yellow","#f5ecc2"],["Cinnamon Buff","#fdc57e"]]},{"id":"SW-247","n":247,"p":"balanced","m":"high-contrast-ready","cr":7.18,"c":[["Raw Sienna","#bb7125"],["Apricot Yellow","#ffdd00"],["Benzol Green","#00978d"],["Deep Lyons Blue","#1c4286"]]},{"id":"SW-248","n":248,"p":"balanced","m":"high-contrast-ready","cr":3.9,"c":[["Eosine Pink","#f37f94"],["Khaki","#bc892b"],["Grayish Lavender - A","#b5b1d8"],["Dark Slate Purple","#704357"]]},{"id":"SW-249","n":249,"p":"balanced","m":"high-contrast-ready","cr":4.52,"c":[["Hay's Russet","#793327"],["Ecru","#c2ae93"],["Olive Ocher","#d6b43e"],["Dark Medici Blue","#547076"]]},{"id":"SW-250","n":250,"p":"balanced","m":"editorial-light-accent","cr":2.46,"c":[["Pyrite Yellow","#cab356"],["Peach Red","#f15a30"],["Sea Green","#00b49b"],["Nile Blue","#bce4e5"]]},{"id":"SW-251","n":251,"p":"balanced","m":"high-contrast-ready","cr":8.54,"c":[["Red","#a72144"],["Yellow","#fff200"],["Diamine Green","#1a7444"],["Slate Color","#34454c"]]},{"id":"SW-252","n":252,"p":"balanced","m":"dark-ground-accent","cr":1.55,"c":[["Eugenia Red | B","#da525d"],["Raw Sienna","#bb7125"],["Sulphine Yellow","#c19f2c"],["Green Blue","#099197"]]},{"id":"SW-253","n":253,"p":"balanced","m":"high-contrast-ready","cr":11.31,"c":[["Lemon Yellow","#f8ed43"],["Apricot Orange","#f68c50"],["Cotinga Purple","#501345"],["Slate Color","#34454c"]]},{"id":"SW-254","n":254,"p":"balanced","m":"editorial-light-accent","cr":3.54,"c":[["Corinthian Pink","#f8b6ba"],["Sulpher Yellow","#f5ecc2"],["Olive","#837e31"],["Laelia Pink","#ca92a8"]]},{"id":"SW-255","n":255,"p":"balanced","m":"high-contrast-ready","cr":10.14,"c":[["Raw Sienna","#bb7125"],["Pyrite Yellow","#cab356"],["Calamine BLue","#78cdd0"],["Black","#111314"]]},{"id":"SW-256","n":256,"p":"balanced","m":"high-contrast-ready","cr":9.35,"c":[["Vinaceous Cinnamon","#eea78c"],["Orange","#f37420"],["Dull Viridian Green","#009465"],["Black","#111314"]]},{"id":"SW-257","n":257,"p":"balanced","m":"dark-ground-accent","cr":2.96,"c":[["Spectrum Red","#e31f26"],["Orange Yellow","#fcb315"],["Blue","#006eb8"],["Aconite Violet","#a36aa5"]]},{"id":"SW-258","n":258,"p":"dark-leaning","m":"high-contrast-ready","cr":5.16,"c":[["Pale Burnt Lake","#802626"],["Pinkish Cinnamon","#eeb480"],["Olive","#837e31"],["Antwarp Blue","#007190"]]},{"id":"SW-259","n":259,"p":"balanced","m":"high-contrast-ready","cr":5.96,"c":[["Lemon Yellow","#f8ed43"],["Green Blue","#099197"],["Helvetia Blue","#005b8d"],["Warm Gray","#a1a39a"]]},{"id":"SW-260","n":260,"p":"balanced","m":"editorial-light-accent","cr":1.99,"c":[["Old Rose","#d46d7a"],["Vinaceous Cinnamon","#eea78c"],["Glaucous Green","#b4cdc2"],["Sea Green","#00b49b"]]},{"id":"SW-261","n":261,"p":"balanced","m":"high-contrast-ready","cr":6.19,"c":[["Red","#a72144"],["Pale Lemon Yellow","#ffefae"],["Calamine BLue","#78cdd0"],["Warm Gray","#a1a39a"]]},{"id":"SW-262","n":262,"p":"balanced","m":"editorial-light-accent","cr":3.63,"c":[["Eugenia Red | B","#da525d"],["Ivory Buff","#ebd3a2"],["Citrine","#b09f36"],["Cossack Green","#437742"]]},{"id":"SW-263","n":263,"p":"balanced","m":"high-contrast-ready","cr":6.8,"c":[["Burnt Sienna","#ae5224"],["Pinkish Cinnamon","#eeb480"],["Turquoise Green","#b5decc"],["Slate Color","#34454c"]]},{"id":"SW-264","n":264,"p":"balanced","m":"editorial-light-accent","cr":2.56,"c":[["Corinthian Pink","#f8b6ba"],["Red Orange","#dd4027"],["Dark Greenish Glaucous","#b7c2a9"],["Cerulian Blue","#0093a5"]]},{"id":"SW-265","n":265,"p":"balanced","m":"high-contrast-ready","cr":13.1,"c":[["Old Rose","#d46d7a"],["Apricot Yellow","#ffdd00"],["Olive Yellow","#a6a159"],["Dull Violet Black","#1e0e3f"]]},{"id":"SW-266","n":266,"p":"balanced","m":"editorial-light-accent","cr":3.2,"c":[["Spectrum Red","#e31f26"],["Ivory Buff","#ebd3a2"],["Rainette Green","#8fa071"],["Benzol Green","#00978d"]]},{"id":"SW-267","n":267,"p":"balanced","m":"editorial-light-accent","cr":3.27,"c":[["Cream Yellow","#fdbf68"],["Yellow Orange","#f99d1b"],["Benzol Green","#00978d"],["Blue","#006eb8"]]},{"id":"SW-268","n":268,"p":"balanced","m":"high-contrast-ready","cr":9.97,"c":[["Light Brown Drab","#b59392"],["Raw Sienna","#bb7125"],["Deep Slate Olive","#253122"],["Nile Blue","#bce4e5"]]},{"id":"SW-269","n":269,"p":"dark-leaning","m":"dark-ground-accent","cr":4.88,"c":[["Raw Sienna","#bb7125"],["Pale Burnt Lake","#802626"],["Aconite Violet","#a36aa5"],["Black","#111314"]]},{"id":"SW-270","n":270,"p":"balanced","m":"editorial-light-accent","cr":4.46,"c":[["Eugenia Red | B","#da525d"],["Sulpher Yellow","#f5ecc2"],["Olive Green","#6b7140"],["Cossack Green","#437742"]]},{"id":"SW-271","n":271,"p":"dark-leaning","m":"high-contrast-ready","cr":8.18,"c":[["Pomegranite Purple","#b71f57"],["Cobalt Green","#96d1aa"],["Green Blue","#099197"],["Deep Slate Green","#112f2c"]]},{"id":"SW-272","n":272,"p":"light-leaning","m":"editorial-light-accent","cr":2.48,"c":[["Pale Lemon Yellow","#ffefae"],["Orange","#f37420"],["Turquoise Green","#b5decc"],["Salvia Blue","#97acc8"]]},{"id":"SW-273","n":273,"p":"balanced","m":"high-contrast-ready","cr":6.69,"c":[["Hermosa Pink","#f9c1ce"],["Pansy Purple","#7d133a"],["Sudan Brown","#a36752"],["Neutral Gray","#b6bfc1"]]},{"id":"SW-274","n":274,"p":"dark-leaning","m":"dark-ground-accent","cr":1.18,"c":[["Peach Red","#f15a30"],["Dark Citrine","#8b835b"],["Olympic Blue","#5a82b3"],["Light Mauve","#9a72aa"]]},{"id":"SW-275","n":275,"p":"dark-leaning","m":"dark-ground-accent","cr":4.56,"c":[["Etruscan Red","#c55347"],["Ecru","#c2ae93"],["Madder Brown","#762c19"],["Taupe Brown","#7a4456"]]},{"id":"SW-276","n":276,"p":"balanced","m":"high-contrast-ready","cr":13.59,"c":[["Eosine Pink","#f37f94"],["Seashell Pink","#fdd4bd"],["Yellow Green","#afd472"],["Black","#111314"]]},{"id":"SW-277","n":277,"p":"dark-leaning","m":"dark-ground-accent","cr":6.38,"c":[["Spinel Red","#f27291"],["Rosolanc Purple","#b73f74"],["Olive","#837e31"],["Dull Violet Black","#1e0e3f"]]},{"id":"SW-278","n":278,"p":"balanced","m":"high-contrast-ready","cr":5.82,"c":[["Cream Yellow","#fdbf68"],["Olive Ocher","#d6b43e"],["Cossack Green","#437742"],["Dusky Green","#004f46"]]},{"id":"SW-279","n":279,"p":"balanced","m":"high-contrast-ready","cr":6.41,"c":[["Raw Sienna","#bb7125"],["Vinaceous Cinnamon","#eea78c"],["Ecru","#c2ae93"],["Dark Tyrian Blue","#12354e"]]},{"id":"SW-280","n":280,"p":"dark-leaning","m":"dark-ground-accent","cr":2.94,"c":[["Eugenia Red | B","#da525d"],["Lincoln Green","#555832"],["Laelia Pink","#ca92a8"],["Taupe Brown","#7a4456"]]},{"id":"SW-281","n":281,"p":"balanced","m":"editorial-light-accent","cr":4.84,"c":[["Pale Lemon Yellow","#ffefae"],["Benzol Green","#00978d"],["Cobalt Green","#96d1aa"],["Antwarp Blue","#007190"]]},{"id":"SW-282","n":282,"p":"balanced","m":"editorial-light-accent","cr":2.24,"c":[["Eugenia Red | B","#da525d"],["Maple","#c59f6b"],["Cobalt Green","#96d1aa"],["Lilac","#b984af"]]},{"id":"SW-283","n":283,"p":"dark-leaning","m":"high-contrast-ready","cr":4.65,"c":[["Ochre Red","#ab544d"],["Pale Burnt Lake","#802626"],["Chromium Green","#719470"],["Venice Green","#62c6bf"]]},{"id":"SW-284","n":284,"p":"balanced","m":"high-contrast-ready","cr":7.07,"c":[["Eugenia Red | A","#e2625e"],["Apricot Yellow","#ffdd00"],["Sea Green","#00b49b"],["Dusky Green","#004f46"]]},{"id":"SW-285","n":285,"p":"balanced","m":"editorial-light-accent","cr":3.54,"c":[["Light Brown Drab","#b59392"],["Burnt Sienna","#ae5224"],["Peach Red","#f15a30"],["Turquoise Green","#b5decc"]]},{"id":"SW-286","n":286,"p":"dark-leaning","m":"high-contrast-ready","cr":5.09,"c":[["Burnt Sienna","#ae5224"],["Orange Yellow","#fcb315"],["Peacock Blue","#00939b"],["Violet Blue","#40456a"]]},{"id":"SW-287","n":287,"p":"balanced","m":"editorial-light-accent","cr":1.59,"c":[["Eosine Pink","#f37f94"],["Pyrite Yellow","#cab356"],["Pale King's Blue","#a7d4e4"],["Calamine BLue","#78cdd0"]]},{"id":"SW-288","n":288,"p":"dark-leaning","m":"dark-ground-accent","cr":8.75,"c":[["Yellow Orange","#f99d1b"],["Sepia","#644b1e"],["Taupe Brown","#7a4456"],["Black","#111314"]]},{"id":"SW-289","n":289,"p":"balanced","m":"high-contrast-ready","cr":14.44,"c":[["Lemon Yellow","#f8ed43"],["Light Green Yellow","#c7d14f"],["Violet Blue","#40456a"],["Dull Violet Black","#1e0e3f"]]},{"id":"SW-290","n":290,"p":"balanced","m":"high-contrast-ready","cr":7.31,"c":[["Vistoris Lake","#6d4145"],["Pale Lemon Yellow","#ffefae"],["Lincoln Green","#555832"],["Cobalt Green","#96d1aa"]]},{"id":"SW-291","n":291,"p":"balanced","m":"editorial-light-accent","cr":1.58,"c":[["Light Green Yellow","#c7d14f"],["Sea Green","#00b49b"],["Cobalt Green","#96d1aa"],["Calamine BLue","#78cdd0"]]},{"id":"SW-292","n":292,"p":"light-leaning","m":"editorial-light-accent","cr":2.03,"c":[["Pale Lemon Yellow","#ffefae"],["Pinkish Cinnamon","#eeb480"],["Isabella Color","#c5a56e"],["Ecru","#c2ae93"]]},{"id":"SW-293","n":293,"p":"balanced","m":"editorial-light-accent","cr":2.6,"c":[["Raw Sienna","#bb7125"],["Turquoise Green","#b5decc"],["Artemesia Green","#709390"],["Green","#489b6e"]]},{"id":"SW-294","n":294,"p":"balanced","m":"editorial-light-accent","cr":4.46,"c":[["Sulpher Yellow","#f5ecc2"],["Cream Yellow","#fdbf68"],["Cossack Green","#437742"],["Salvia Blue","#97acc8"]]},{"id":"SW-295","n":295,"p":"balanced","m":"high-contrast-ready","cr":15.09,"c":[["Cream Yellow","#fdbf68"],["Yellow","#fff200"],["Blue","#006eb8"],["Dull Violet Black","#1e0e3f"]]},{"id":"SW-296","n":296,"p":"balanced","m":"high-contrast-ready","cr":8.4,"c":[["Sulpher Yellow","#f5ecc2"],["Ochraceous Salmon","#d8a37b"],["Pale Raw Umber","#71502f"],["Slate Color","#34454c"]]},{"id":"SW-297","n":297,"p":"dark-leaning","m":"dark-ground-accent","cr":4.33,"c":[["Burnt Sienna","#ae5224"],["Yellow Orange","#f99d1b"],["Olive Green","#6b7140"],["Violet Blue","#40456a"]]},{"id":"SW-298","n":298,"p":"balanced","m":"high-contrast-ready","cr":15.24,"c":[["Raw Sienna","#bb7125"],["Lemon Yellow","#f8ed43"],["Peach Red","#f15a30"],["Black","#111314"]]},{"id":"SW-299","n":299,"p":"balanced","m":"dark-ground-accent","cr":2.8,"c":[["Indian Lake","#c53c69"],["Vinaceous Cinnamon","#eea78c"],["Oil Green","#819238"],["Antwarp Blue","#007190"]]},{"id":"SW-300","n":300,"p":"balanced","m":"editorial-light-accent","cr":1.76,"c":[["Grenadine Pink","#f48067"],["Cream Yellow","#fdbf68"],["Turquoise Green","#b5decc"],["Calamine BLue","#78cdd0"]]},{"id":"SW-301","n":301,"p":"balanced","m":"editorial-light-accent","cr":3.2,"c":[["Spectrum Red","#e31f26"],["Ivory Buff","#ebd3a2"],["Rainette Green","#8fa071"],["Aconite Violet","#a36aa5"]]},{"id":"SW-302","n":302,"p":"balanced","m":"editorial-light-accent","cr":4.08,"c":[["Cream Yellow","#fdbf68"],["Ecru","#c2ae93"],["Nile Blue","#bce4e5"],["Antwarp Blue","#007190"]]},{"id":"SW-303","n":303,"p":"balanced","m":"high-contrast-ready","cr":10.98,"c":[["Naples Yellow","#fbe6a0"],["Peach Red","#f15a30"],["Deep Slate Olive","#253122"],["Neutral Gray","#b6bfc1"]]},{"id":"SW-304","n":304,"p":"balanced","m":"high-contrast-ready","cr":5.54,"c":[["Hay's Russet","#793327"],["Cream Yellow","#fdbf68"],["Dark Citrine","#8b835b"],["Benzol Green","#00978d"]]},{"id":"SW-305","n":305,"p":"light-leaning","m":"editorial-light-accent","cr":1.6,"c":[["Pinkish Cinnamon","#eeb480"],["Apricot Yellow","#ffdd00"],["Citron Yellow","#b2b73e"],["Turquoise Green","#b5decc"]]},{"id":"SW-306","n":306,"p":"balanced","m":"editorial-light-accent","cr":3.17,"c":[["Lemon Yellow","#f8ed43"],["Benzol Green","#00978d"],["Dull Viridian Green","#009465"],["Nile Blue","#bce4e5"]]},{"id":"SW-307","n":307,"p":"dark-leaning","m":"high-contrast-ready","cr":6.74,"c":[["Carmine","#cc1236"],["Grayish Lavender - A","#b5b1d8"],["Aconite Violet","#a36aa5"],["Cotinga Purple","#501345"]]},{"id":"SW-308","n":308,"p":"balanced","m":"editorial-light-accent","cr":2.98,"c":[["Fawn","#d1b0a7"],["Scarlet","#cb2f43"],["English Red","#d96629"],["Cobalt Green","#96d1aa"]]},{"id":"SW-309","n":309,"p":"dark-leaning","m":"high-contrast-ready","cr":4.44,"c":[["Golden Yellow","#f3a257"],["Apricot Orange","#f68c50"],["Violet Blue","#40456a"],["Vandar Poel's Blue","#064f6e"]]},{"id":"SW-310","n":310,"p":"balanced","m":"high-contrast-ready","cr":11.45,"c":[["Sulpher Yellow","#f5ecc2"],["Pinkish Cinnamon","#eeb480"],["Olive","#837e31"],["Deep Slate Olive","#253122"]]},{"id":"SW-311","n":311,"p":"balanced","m":"high-contrast-ready","cr":4.21,"c":[["Pompeian Red","#ab2439"],["Cream Yellow","#fdbf68"],["Dark Greenish Glaucous","#b7c2a9"],["Light Green Yellow","#c7d14f"]]},{"id":"SW-312","n":312,"p":"dark-leaning","m":"dark-ground-accent","cr":3.42,"c":[["Burnt Sienna","#ae5224"],["Yellow Orange","#f99d1b"],["Artemesia Green","#709390"],["Helvetia Blue","#005b8d"]]},{"id":"SW-313","n":313,"p":"balanced","m":"high-contrast-ready","cr":15.91,"c":[["Carmine","#cc1236"],["Yellow","#fff200"],["Diamine Green","#1a7444"],["Black","#111314"]]},{"id":"SW-314","n":314,"p":"dark-leaning","m":"dark-ground-accent","cr":5.16,"c":[["Eosine Pink","#f37f94"],["Hay's Russet","#793327"],["Deep Lyons Blue","#1c4286"],["Dusky Madder Violet","#4e1d4c"]]},{"id":"SW-315","n":315,"p":"balanced","m":"editorial-light-accent","cr":3.51,"c":[["Grenadine Pink","#f48067"],["Sulpher Yellow","#f5ecc2"],["Golden Yellow","#f3a257"],["Eupatorium Purple","#bf5892"]]},{"id":"SW-316","n":316,"p":"dark-leaning","m":"dark-ground-accent","cr":2.86,"c":[["Vandyke Red","#82241f"],["Dull Viridian Green","#009465"],["Violet","#4f4086"],["Red Violet","#59256a"]]},{"id":"SW-317","n":317,"p":"light-leaning","m":"editorial-light-accent","cr":1.76,"c":[["Light Pinkish Cinnamon","#fcc79b"],["Ecru","#c2ae93"],["Lemon Yellow","#f8ed43"],["Turquoise Green","#b5decc"]]},{"id":"SW-318","n":318,"p":"dark-leaning","m":"dark-ground-accent","cr":2.9,"c":[["Light Brownish Olive","#806e4b"],["Blackish Olive","#42533e"],["Dusky Green","#004f46"],["Deep Slate Green","#112f2c"]]},{"id":"SW-319","n":319,"p":"balanced","m":"editorial-light-accent","cr":3.94,"c":[["Raw Sienna","#bb7125"],["Apricot Yellow","#ffdd00"],["Yellow Orange","#f99d1b"],["Cossack Green","#437742"]]},{"id":"SW-320","n":320,"p":"balanced","m":"editorial-light-accent","cr":2.89,"c":[["Coral Red","#f58e84"],["Sulpher Yellow","#f5ecc2"],["Oil Green","#819238"],["Light Glaucous Blue","#a5c8d1"]]},{"id":"SW-321","n":321,"p":"balanced","m":"high-contrast-ready","cr":11.45,"c":[["Light Brown Drab","#b59392"],["Sulpher Yellow","#f5ecc2"],["Deep Slate Olive","#253122"],["Salvia Blue","#97acc8"]]},{"id":"SW-322","n":322,"p":"dark-leaning","m":"dark-ground-accent","cr":1.57,"c":[["Spectrum Red","#e31f26"],["Brick Red","#a84222"],["Eupatorium Purple","#bf5892"],["Blue Violet","#6450a1"]]},{"id":"SW-323","n":323,"p":"balanced","m":"high-contrast-ready","cr":11.94,"c":[["Cinnamon Buff","#fdc57e"],["Citron Yellow","#b2b73e"],["Madder Brown","#762c19"],["Black","#111314"]]},{"id":"SW-324","n":324,"p":"balanced","m":"high-contrast-ready","cr":3.68,"c":[["Pompeian Red","#ab2439"],["Olympic Blue","#5a82b3"],["Aconite Violet","#a36aa5"],["Neutral Gray","#b6bfc1"]]},{"id":"SW-325","n":325,"p":"balanced","m":"high-contrast-ready","cr":11.55,"c":[["Eugenia Red | B","#da525d"],["Naples Yellow","#fbe6a0"],["Yellow Ocher","#e2b540"],["Deep Slate Green","#112f2c"]]},{"id":"SW-326","n":326,"p":"balanced","m":"editorial-light-accent","cr":2.83,"c":[["Sulpher Yellow","#f5ecc2"],["Peach Red","#f15a30"],["Yellow Green","#afd472"],["Night Green","#87c540"]]},{"id":"SW-327","n":327,"p":"balanced","m":"editorial-light-accent","cr":1.78,"c":[["Eosine Pink","#f37f94"],["Raw Sienna","#bb7125"],["Ecru","#c2ae93"],["Grayish Lavender - B","#c0a9b3"]]},{"id":"SW-328","n":328,"p":"dark-leaning","m":"dark-ground-accent","cr":4.92,"c":[["Brick Red","#a84222"],["Apricot Orange","#f68c50"],["Vandyke Brown","#4b3317"],["Light Porcelain Green","#00908a"]]},{"id":"SW-329","n":329,"p":"balanced","m":"high-contrast-ready","cr":8.44,"c":[["Cream Yellow","#fdbf68"],["Grayish Lavender - B","#c0a9b3"],["Cotinga Purple","#501345"],["Slate Color","#34454c"]]},{"id":"SW-330","n":330,"p":"balanced","m":"editorial-light-accent","cr":2.79,"c":[["Olive Buff","#c1c494"],["Nile Blue","#bce4e5"],["Salvia Blue","#97acc8"],["Green Blue","#099197"]]},{"id":"SW-331","n":331,"p":"dark-leaning","m":"dark-ground-accent","cr":4.51,"c":[["Indian Lake","#c53c69"],["Dull Violet Black","#1e0e3f"],["Light Mauve","#9a72aa"],["Violet","#4f4086"]]},{"id":"SW-332","n":332,"p":"dark-leaning","m":"dark-ground-accent","cr":5.89,"c":[["Coral Red","#f58e84"],["Scarlet","#cb2f43"],["Deep Slate Olive","#253122"],["Dusky Green","#004f46"]]},{"id":"SW-333","n":333,"p":"balanced","m":"editorial-light-accent","cr":4.38,"c":[["Burnt Sienna","#ae5224"],["Lemon Yellow","#f8ed43"],["Cobalt Green","#96d1aa"],["Blue","#006eb8"]]},{"id":"SW-334","n":334,"p":"balanced","m":"editorial-light-accent","cr":4.07,"c":[["Seashell Pink","#fdd4bd"],["Olive","#837e31"],["Yellow Green","#afd472"],["Antwarp Blue","#007190"]]},{"id":"SW-335","n":335,"p":"dark-leaning","m":"dark-ground-accent","cr":4.69,"c":[["Vandyke Red","#82241f"],["Yellow Orange","#f99d1b"],["Violet","#4f4086"],["Slate Color","#34454c"]]},{"id":"SW-336","n":336,"p":"balanced","m":"high-contrast-ready","cr":7.86,"c":[["Eosine Pink","#f37f94"],["Hay's Russet","#793327"],["Pale Lemon Yellow","#ffefae"],["Blackish Olive","#42533e"]]},{"id":"SW-337","n":337,"p":"dark-leaning","m":"dark-ground-accent","cr":7.26,"c":[["Vistoris Lake","#6d4145"],["Laelia Pink","#ca92a8"],["Violet Carmine","#713b4c"],["Black","#111314"]]},{"id":"SW-338","n":338,"p":"balanced","m":"high-contrast-ready","cr":5.26,"c":[["Carmine Red","#a62c37"],["Orange Yellow","#fcb315"],["Dusky Green","#004f46"],["Grayish Lavender - B","#c0a9b3"]]},{"id":"SW-339","n":339,"p":"balanced","m":"high-contrast-ready","cr":5.17,"c":[["Ochraceous Salmon","#d8a37b"],["English Red","#d96629"],["Light Glaucous Blue","#a5c8d1"],["Violet Blue","#40456a"]]},{"id":"SW-340","n":340,"p":"balanced","m":"high-contrast-ready","cr":9.94,"c":[["Peach Red","#f15a30"],["Sea Green","#00b49b"],["Neutral Gray","#b6bfc1"],["Black","#111314"]]},{"id":"SW-341","n":341,"p":"balanced","m":"high-contrast-ready","cr":7.64,"c":[["Grenadine Pink","#f48067"],["Cossack Green","#437742"],["Deep Slate Olive","#253122"],["Light Glaucous Blue","#a5c8d1"]]},{"id":"SW-342","n":342,"p":"balanced","m":"high-contrast-ready","cr":8.32,"c":[["Corinthian Pink","#f8b6ba"],["Cream Yellow","#fdbf68"],["Orange Citrine","#986f2d"],["Deep Slate Olive","#253122"]]},{"id":"SW-343","n":343,"p":"dark-leaning","m":"high-contrast-ready","cr":6.11,"c":[["Burnt Sienna","#ae5224"],["Ivory Buff","#ebd3a2"],["Deep Grayish Olive","#635a3a"],["Vandar Poel's Blue","#064f6e"]]},{"id":"SW-344","n":344,"p":"dark-leaning","m":"high-contrast-ready","cr":11.94,"c":[["Cinnamon Buff","#fdc57e"],["Deep Lyons Blue","#1c4286"],["Aconite Violet","#a36aa5"],["Black","#111314"]]},{"id":"SW-345","n":345,"p":"balanced","m":"high-contrast-ready","cr":6.64,"c":[["Hay's Russet","#793327"],["Nile Blue","#bce4e5"],["Venice Green","#62c6bf"],["Blue Violet","#6450a1"]]},{"id":"SW-346","n":346,"p":"balanced","m":"editorial-light-accent","cr":3.59,"c":[["Rosolanc Purple","#b73f74"],["Turquoise Green","#b5decc"],["Light Green Yellow","#c7d14f"],["Andover Green","#6d7e77"]]},{"id":"SW-347","n":347,"p":"balanced","m":"dark-ground-accent","cr":2.78,"c":[["Olive Yellow","#a6a159"],["Sea Green","#00b49b"],["Helvetia Blue","#005b8d"],["Lilac","#b984af"]]},{"id":"SW-348","n":348,"p":"dark-leaning","m":"high-contrast-ready","cr":7.63,"c":[["Olive Buff","#c1c494"],["Cossack Green","#437742"],["Deep Slate Olive","#253122"],["Cotinga Purple","#501345"]]}];
+  const CURATED_SYSTEMS = [{"id":"SYS-01","name":"Nippon Washi & Vermilion","school":"Nippon Traditional","mood":"editorial-light","colors":[["Washi","#f6f1e7"],["Sumi","#282723"],["Shu Vermilion","#c53d28"],["Ai Indigo","#244760"]]},{"id":"SYS-02","name":"Bauhaus Primary","school":"Bauhaus / Josef Albers","mood":"balanced","colors":[["Plaster","#f3ead9"],["Charcoal","#242424"],["Bauhaus Red","#bd3028"],["Bauhaus Blue","#244b85"]]},{"id":"SYS-03","name":"Risograph Spot Inks","school":"Risograph Spot Ink","mood":"balanced","colors":[["Warm Newsprint","#f2e9d7"],["Federal Blue","#3d5588"],["Fluorescent Orange","#ff7477"],["Riso Teal","#00838a"]]},{"id":"SYS-04","name":"Dieter Rams Braun Studio","school":"Braun Industrial","mood":"editorial-light","colors":[["Warm Alabaster","#ede9dc"],["Olive Charcoal","#373a32"],["Braun Signal Orange","#ed671c"],["Aluminum","#c3c5be"]]},{"id":"SYS-05","name":"Swiss International Grid","school":"Swiss Editorial","mood":"editorial-light","colors":[["Paper White","#f6f3eb"],["Swiss Black","#20201f"],["Signal Red","#c83229"],["Warm Stone","#dad5cb"]]},{"id":"SYS-06","name":"Flexoki Light Paper","school":"Flexoki (Steph Ango)","mood":"editorial-light","colors":[["Flexoki Paper","#fffcf0"],["Flexoki Ink","#100f0f"],["Flexoki Blue","#205ea6"],["Flexoki Orange","#bc5215"]]},{"id":"SYS-07","name":"Catppuccin Mocha","school":"Catppuccin","mood":"dark-leaning","colors":[["Mocha Base","#1e1e2e"],["Mocha Text","#cdd6f4"],["Mocha Blue","#89b4fa"],["Mocha Peach","#fab387"]]},{"id":"SYS-08","name":"Nord Polar Night & Frost","school":"Nord","mood":"dark-leaning","colors":[["Polar Night","#2e3440"],["Snow Storm","#eceff4"],["Frost Glacier","#88c0d0"],["Frost Mint","#8fbcbb"]]},{"id":"SYS-09","name":"Gruvbox Dark Medium","school":"Gruvbox","mood":"dark-leaning","colors":[["Dark Ground","#282828"],["Cream Ink","#ebdbb2"],["Gruvbox Yellow","#fabd2f"],["Gruvbox Aqua","#8ec07c"]]},{"id":"SYS-10","name":"Terracotta & Sage Limestone","school":"Studio Mineral","mood":"editorial-light","colors":[["Limestone","#f1ecdf"],["Umber Ink","#332f29"],["Terracotta","#aa5038"],["Sage","#81947b"]]}];
+  const FX_ITEMS = [{"id":"FX-01","slug":"dot-matrix-reveal","name":"Dot Matrix Reveal","cat":"Reveal","trigger":"Entry","stack":"CSS mask","gpu":"Medium","arch":"P, A","fallback":"Full image or title","core":true},{"id":"FX-02","slug":"liquid-distortion","name":"Liquid Distortion","cat":"Surface","trigger":"Pointer / focus","stack":"SVG filter","gpu":"Medium","arch":"L, F","fallback":"Undistorted image","core":true},{"id":"FX-03","slug":"particle-morph","name":"Particle Morph","cat":"Particles","trigger":"Scroll","stack":"Canvas 2D","gpu":"Medium","arch":"L, P, F","fallback":"Target silhouette","core":true},{"id":"FX-04","slug":"record-wall","name":"Record Wall","cat":"Collection","trigger":"Hover / focus","stack":"CSS 3D","gpu":"Medium","arch":"E, F","fallback":"Linked sleeves","core":true},{"id":"FX-05","slug":"rift-transition","name":"Rift Transition","cat":"Transition","trigger":"Scene entry","stack":"DOM + WAAPI","gpu":"Medium","arch":"L","fallback":"Destination scene","core":true},{"id":"FX-06","slug":"floral-scramble","name":"Floral Scramble","cat":"Reveal","trigger":"Entry","stack":"DOM + WAAPI","gpu":"Low","arch":"E, F","fallback":"Settled bloom","core":true},{"id":"FX-07","slug":"grid-collage","name":"Grid Collage","cat":"Collection","trigger":"Scroll / focus","stack":"CSS grid + JS","gpu":"Medium","arch":"E, F","fallback":"Editorial grid","core":true},{"id":"FX-08","slug":"book-flip","name":"Book Flip","cat":"Spatial","trigger":"Disclosure","stack":"CSS 3D + WAAPI","gpu":"Medium","arch":"E","fallback":"Openable spread","core":true},{"id":"FX-09","slug":"warped-grid","name":"Warped Grid","cat":"Surface","trigger":"Pointer velocity","stack":"Canvas 2D","gpu":"Medium","arch":"L, D","fallback":"Straight grid poster","core":true},{"id":"FX-10","slug":"walkthrough-zoom","name":"Walkthrough Zoom","cat":"Spatial","trigger":"Scroll","stack":"CSS 3D","gpu":"High","arch":"L, P","fallback":"Corridor elevation","core":true},{"id":"FX-11","slug":"liquid-cursor-reveal","name":"Liquid Cursor Reveal","cat":"Mask","trigger":"Pointer","stack":"CSS mask + JS","gpu":"Medium","arch":"F, E","fallback":"Alternate image and caption","core":true},{"id":"FX-12","slug":"3d-page-flythrough","name":"3D Page Flythrough","cat":"Spatial","trigger":"Scroll","stack":"CSS 3D","gpu":"High","arch":"L","fallback":"Ordered page stack","core":true},{"id":"FX-13","slug":"object-click-momentum","name":"Object Click Momentum","cat":"Physics","trigger":"Click / drag","stack":"DOM + JS","gpu":"Low","arch":"A, F","fallback":"Still object","core":true},{"id":"FX-14","slug":"particle-disintegration","name":"Particle Disintegration","cat":"Particles","trigger":"Activation","stack":"Canvas 2D","gpu":"Medium","arch":"L, F","fallback":"Intact source","core":true},{"id":"FX-15","slug":"genie-scroll","name":"Genie Scroll","cat":"Spatial","trigger":"Scroll","stack":"Canvas 2D","gpu":"Medium","arch":"P, L","fallback":"Full panel","core":true},{"id":"FX-16","slug":"3d-product-flip","name":"3D Product Flip","cat":"Inspection","trigger":"Disclosure","stack":"CSS 3D","gpu":"Medium","arch":"P, A","fallback":"Native specs disclosure","core":true},{"id":"FX-17","slug":"hyperspace-tunnel","name":"Hyperspace Tunnel","cat":"Spatial","trigger":"Entry","stack":"Canvas 2D","gpu":"Medium","arch":"L, A","fallback":"Still tunnel poster","core":true},{"id":"FX-18","slug":"clip-path-reveal","name":"Clip Path Reveal","cat":"Reveal","trigger":"Entry","stack":"CSS clip + WAAPI","gpu":"Low","arch":"P, E","fallback":"Open curtain","core":true},{"id":"FX-19","slug":"cylinder-carousel","name":"Cylinder Carousel","cat":"Collection","trigger":"Drag / wheel / keys","stack":"CSS 3D + JS","gpu":"Medium","arch":"P, F","fallback":"Linked gallery","core":true},{"id":"FX-20","slug":"agentic-build","name":"Agentic Build","cat":"Construction","trigger":"Build milestone","stack":"DOM + WAAPI","gpu":"Low","arch":"D, F","fallback":"Current build preview","core":true},{"id":"FX-21","slug":"magnetic-dock","name":"Magnetic Dock Magnification","cat":"Navigation","trigger":"Pointer / focus","stack":"CSS + JS","gpu":"Low","arch":"D, A","fallback":"Fixed icons","core":false},{"id":"FX-22","slug":"exploded-view-scroll","name":"Scroll-Scrubbed Hardware Exploded View","cat":"Inspection","trigger":"Scroll","stack":"CSS 3D","gpu":"Medium","arch":"P, A","fallback":"Labeled assembly diagram","core":false},{"id":"FX-23","slug":"curtain-shutter-wipe","name":"Diagonal Curtain Shutter Route Wipe","cat":"Transition","trigger":"Route commit","stack":"DOM + WAAPI","gpu":"Medium","arch":"L, F","fallback":"Immediate destination","core":false},{"id":"FX-24","slug":"holographic-foil-tilt","name":"Specular / Metallic Foil Tilt Card","cat":"Surface","trigger":"Pointer","stack":"CSS gradients + 3D","gpu":"Medium","arch":"P, E","fallback":"Printed finish","core":false},{"id":"FX-25","slug":"metaball-gooey-cluster","name":"Metaball / Gooey Viscous Cluster","cat":"Surface","trigger":"Pointer","stack":"SVG filter + DOM","gpu":"Medium","arch":"F, L","fallback":"Separate dots","core":false},{"id":"FX-26","slug":"pixel-sort-glitch-wipe","name":"Luminance Pixel-Sort Transition Wipe","cat":"Transition","trigger":"Entry","stack":"Canvas 2D","gpu":"Medium","arch":"L, F","fallback":"Clean destination","core":false},{"id":"FX-27","slug":"depth-map-parallax","name":"2.5D Depth-Map Pointer Parallax","cat":"Inspection","trigger":"Pointer","stack":"WebGL + depth map","gpu":"High","arch":"P, E","fallback":"Flat photograph","core":false},{"id":"FX-28","slug":"ribbon-cloth-wave","name":"Vertex-Displaced Cloth / Silk Ribbon Wave","cat":"Spatial","trigger":"Entry","stack":"WebGL + GLSL","gpu":"High","arch":"L, E","fallback":"Still ribbon poster","core":false},{"id":"FX-29","slug":"infinite-canvas-pan","name":"Zoomable Spatial Infinite Canvas Board","cat":"Collection","trigger":"Pan / zoom","stack":"DOM + JS","gpu":"Medium","arch":"D, F","fallback":"Scrollable board","core":false},{"id":"FX-30","slug":"ascii-dither-lens","name":"Real-Time Bayer Dither / ASCII Cursor Lens","cat":"Surface","trigger":"Pointer","stack":"Canvas 2D","gpu":"Medium","arch":"D, F","fallback":"Clean image","core":false},{"id":"FX-31","slug":"stacking-card-deck","name":"Scroll-Pinned Stacking Card Deck","cat":"Collection","trigger":"Scroll","stack":"CSS sticky","gpu":"Low","arch":"P, A","fallback":"Sequential cards","core":false},{"id":"FX-32","slug":"accordion-fan-spread","name":"Overlapping Editorial Fan-Spread Cards","cat":"Collection","trigger":"Hover / focus","stack":"CSS transforms","gpu":"Low","arch":"E, F","fallback":"Linked card row","core":false},{"id":"FX-33","slug":"dom-to-webgl-plane","name":"Synced DOM-to-WebGL Textured Shader Plane","cat":"Surface","trigger":"Scroll / pointer","stack":"WebGL + DOM","gpu":"High","arch":"L, P","fallback":"DOM image","core":false},{"id":"FX-34","slug":"aurora-mesh-shader","name":"Domain-Warped FBM Shader Ground (Dark/Light Invertible)","cat":"Surface","trigger":"Entry / theme","stack":"WebGL + GLSL","gpu":"High","arch":"L, P","fallback":"Theme ground","core":false},{"id":"FX-35","slug":"bento-spotlight-border","name":"Cursor-Tracked Hairline Bento Spotlight Border","cat":"Surface","trigger":"Pointer / focus","stack":"CSS mask + JS","gpu":"Medium","arch":"A, D","fallback":"Token hairline","core":false},{"id":"FX-36","slug":"origami-fold-scroll","name":"3D Hinged Origami Accordion Scroll Reveal","cat":"Spatial","trigger":"Scroll","stack":"Nested CSS 3D","gpu":"Medium","arch":"E, L","fallback":"Unfolded sequence","core":false}];
+  const MD_ITEMS = [{"id":"MD-01","slug":"zoom-through","name":"Zoom Through","cat":"Scene/Navigation","trigger":"Entry or route change","curve":"Cinematic 500\u2013850ms; ease `--ease-emphasized` or spring layout 280/26/1","stack":"CSS transforms + WAAPI/GSAP; R3F camera dolly for 3D","arch":"Lusion, Premium Product Launch","fallback":"Crossfade (opacity) to destination, no Z push","core":true},{"id":"MD-02","slug":"pop-in","name":"Pop In","cat":"Micro/Entry","trigger":"Entry or mount","curve":"160\u2013240ms; spring micro `{stiffness:500,damping:40,mass:0.8}` or `cubic-bezier(.2,1.4,.3,1)` overshoot","stack":"CSS/WAAPI or Motion","arch":"Funky, Athletic, Premium","fallback":"Instant show (opacity 1), no scale","core":true},{"id":"MD-03","slug":"liquid-transition","name":"Liquid Transition","cat":"Scene/Transition","trigger":"Route/view change","curve":"500\u2013750ms; ease-in-out layout + SVG filter turbulence animated","stack":"SVG feTurbulence + feDisplacementMap + WAAPI/GSAP","arch":"Lusion, Funky","fallback":"Simple crossfade","core":true},{"id":"MD-04","slug":"count-up","name":"Count Up","cat":"Numeric/Data","trigger":"Data change or entry","curve":"400\u2013700ms; ease-out `--ease-out-ui` or spring UI","stack":"WAAPI/JS (tabular nums) or NumberFlow-style","arch":"SaaS, Athletic, Premium","fallback":"Show final value immediately","core":true},{"id":"MD-05","slug":"particles","name":"Particles","cat":"Ambient/Celebration","trigger":"Event or ambient","curve":"Emission bursts 200\u2013400ms, decay eased; ambient drift low-rate","stack":"Canvas 2D or WebGL/points (R3F)","arch":"Funky, Lusion, Athletic","fallback":"Static accent dots or none","core":true},{"id":"MD-06","slug":"mask-transition","name":"Mask Transition","cat":"Scene/Transition","trigger":"Route/view change","curve":"300\u2013500ms; `--ease-in-out-layout`","stack":"CSS `clip-path` + WAAPI/GSAP","arch":"Premium, Lusion, Editorial","fallback":"Crossfade","core":true},{"id":"MD-07","slug":"kinetic-typography","name":"Kinetic Typography","cat":"Typography Choreography","trigger":"Entry/scroll/focus","curve":"Follows `text-animations.md` timing bands; coordinate with layout beats","stack":"DOM + WAAPI/Motion per TA recipes","arch":"All (match archetype)","fallback":"Render final text, no motion (per TA fallbacks)","core":true},{"id":"MD-08","slug":"shape-morph","name":"Shape Morph","cat":"Shape/Icon","trigger":"State change","curve":"240\u2013360ms; `--ease-out-ui` or spring UI","stack":"SVG path morph (WAAPI/FLIP paths) or Motion `layout`/path","arch":"Funky, Lusion, SaaS","fallback":"Instant shape swap","core":true},{"id":"MD-09","slug":"parallax","name":"Parallax","cat":"Scroll","trigger":"Scroll progress","curve":"Tie to scroll (rAF/throttled); small deltas, no layout shift","stack":"GSAP ScrollTrigger or CSS scroll-timeline (subtle) + transforms","arch":"Lusion, Premium, Editorial","fallback":"No parallax offset (static layers)","core":true},{"id":"MD-10","slug":"glitch","name":"Glitch","cat":"Editorial/Transition","trigger":"Entry/event pulse","curve":"120\u2013220ms burst; stepped/keyframed slices","stack":"DOM layers + WAAPI (clip/translate)","arch":"Lusion, Funky","fallback":"Single static layer","core":true},{"id":"MD-11","slug":"burst","name":"Burst","cat":"Micro/Celebration","trigger":"Action success","curve":"220\u2013360ms; ease-out, quick decay","stack":"CSS/WAAPI particles or SVG shards","arch":"Funky, Athletic","fallback":"No burst (show success state)","core":true},{"id":"MD-12","slug":"shape-transition","name":"Shape Transition","cat":"Layout/Shared Element","trigger":"Route/state change","curve":"300\u2013420ms; spring layout or `--ease-in-out-layout`","stack":"Motion `layoutId`, View Transitions API, or FLIP","arch":"Premium, Lusion, SaaS","fallback":"Instant layout swap / crossfade","core":true},{"id":"MD-13","slug":"typewriter","name":"Typewriter","cat":"Typography/Data","trigger":"Entry","curve":"30\u201370ms per char; caret blink independent","stack":"DOM + WAAPI/JS (see TA-02)","arch":"SaaS, Editorial","fallback":"Complete text immediately","core":true},{"id":"MD-14","slug":"motion-trail","name":"Motion Trail","cat":"Pointer/Micro","trigger":"Pointer or motion","curve":"Trail lifespan 120\u2013280ms; ease-out fade","stack":"Canvas overlay or duplicated nodes with delayed transforms","arch":"Lusion, Funky","fallback":"No trail","core":true},{"id":"MD-15","slug":"flip","name":"Flip (FLIP + 3D)","cat":"Layout/Card","trigger":"State/hover/route","curve":"Layout FLIP 240\u2013360ms `--ease-out-ui`; 3D axis 320\u2013480ms `--ease-emphasized`","stack":"WAAPI FLIP or Motion layout + CSS `rotateY/X` + `perspective`","arch":"Athletic, Premium, Lusion","fallback":"Instant state change; 3D becomes flat swap","core":true},{"id":"MD-16","slug":"liquid-motion","name":"Liquid Motion","cat":"Surface/Indicator","trigger":"State change","curve":"300\u2013500ms; spring UI or viscous easing `cubic-bezier(.4,0,.2,1.2)` feel","stack":"Motion layout + rounded morph or SVG","arch":"Funky, SaaS, Premium","fallback":"Instant move/resize","core":true},{"id":"MD-17","slug":"line-draw","name":"Line Draw","cat":"SVG/Diagram","trigger":"Entry or reveal","curve":"500\u2013900ms; `--ease-in-out-layout`","stack":"SVG `stroke-dasharray/offset` + WAAPI","arch":"Editorial, SaaS, Lusion","fallback":"Fully drawn lines","core":true},{"id":"MD-18","slug":"overshoot","name":"Overshoot","cat":"Micro/Physics","trigger":"Hover/press/settle","curve":"220\u2013340ms; underdamped spring or `cubic-bezier(.22,1.45,.38,1)`","stack":"CSS/WAAPI or Motion spring","arch":"Athletic, Funky, Premium","fallback":"Settle to final (no overshoot)","core":true},{"id":"MD-19","slug":"light-sweep","name":"Light Sweep","cat":"Surface/Emphasis","trigger":"Entry/hover","curve":"600\u2013900ms pass; ease-in-out","stack":"CSS gradient mask/`background-position` or pseudo-element + WAAPI","arch":"Premium, Editorial, SaaS","fallback":"No sweep (static surface)","core":true},{"id":"MD-20","slug":"impact-shakes","name":"Impact Shakes","cat":"Feedback/Error","trigger":"Event (error/collision/drop)","curve":"180\u2013320ms; damped sine via keyframes (3\u20135 cycles)","stack":"WAAPI keyframes on `transform`","arch":"Athletic, SaaS (errors), Lusion","fallback":"No shake (show error state statically)","core":true},{"id":"MD-21","slug":"shared-element-view-transition","name":"Native View Transitions API Cross-Route Morph","cat":"Route/Scene","trigger":"Route change (same-doc or supported MPA)","curve":"240\u2013420ms; `--ease-in-out-layout`","stack":"View Transitions API + CSS view-transition-name","arch":"Premium, Lusion, SaaS","fallback":"Fallback to `MD-12`/crossfade","core":false},{"id":"MD-22","slug":"anticipation-windup","name":"Pre-Action Anticipation Pullback","cat":"Micro/Choreography","trigger":"Before primary action","curve":"120\u2013180ms windup + 200\u2013320ms release","stack":"WAAPI/Motion sequence","arch":"Lusion, Athletic, Funky","fallback":"Skip windup, play release only","core":false},{"id":"MD-23","slug":"stagger-cascade","name":"Capped-Delay Grid/List Stagger Cascade","cat":"List/Entry","trigger":"Entry or batch reveal","curve":"40\u201380ms step, cap total \u2264600ms; `--ease-out-ui`","stack":"WAAPI stagger or Motion `staggerChildren`","arch":"All archetypes","fallback":"Show all immediately","core":false},{"id":"MD-24","slug":"elastic-rubberband","name":"Boundary Resistance Rubber-Band Physics","cat":"Gesture/Scroll","trigger":"Overscroll or drag boundary","curve":"Spring back 240\u2013380ms; tension curve `cubic-bezier(.2,.8,.2,1)`","stack":"Pointer + transform with resistance formula; Motion dragConstraints","arch":"Athletic, Funky, Mobile-first","fallback":"Hard stop (no elasticity)","core":false},{"id":"MD-25","slug":"magnetic-pull","name":"Cursor Attraction Field on Primary Controls","cat":"Pointer/Micro","trigger":"Pointer proximity","curve":"120\u2013200ms follow ease; reset 180\u2013260ms","stack":"JS pointer tracking + `transform: translate()` (throttled)","arch":"Funky, Premium, Lusion","fallback":"No movement (static control)","core":false},{"id":"MD-26","slug":"scroll-velocity-skew","name":"Scroll-Velocity Coupled Tilt & Settle","cat":"Scroll","trigger":"Scroll velocity","curve":"Immediate skew response; settle 180\u2013260ms ease-out","stack":"rAF scroll velocity \u2192 `skewX/rotate` then spring settle","arch":"Athletic, Funky, Lusion","fallback":"No skew","core":false},{"id":"MD-27","slug":"skeleton-shimmer-settle","name":"Doherty-Threshold Skeleton-to-Content Crossfade","cat":"Loading","trigger":"Data ready","curve":"Shimmer loop 1200\u20131800ms; settle crossfade 200\u2013280ms","stack":"CSS shimmer gradient + opacity crossfade","arch":"SaaS, Premium, all","fallback":"Static skeleton or instant content","core":false},{"id":"MD-28","slug":"accordion-height-spring","name":"Jank-Free Grid/Spring Height Expansion","cat":"Layout/Disclosure","trigger":"Toggle open/close","curve":"280\u2013420ms; spring layout or `--ease-in-out-layout`","stack":"CSS Grid `grid-template-rows: 0fr\u21921fr` + WAAPI fallback; Motion `layout`","arch":"SaaS, Editorial, Premium","fallback":"Instant open/close","core":false},{"id":"MD-29","slug":"focus-ring-glide","name":"Shared-Element Active Pill / Focus Ring Glide","cat":"Navigation/Focus","trigger":"Active tab/route change","curve":"200\u2013300ms; spring UI or `--ease-out-ui`","stack":"Motion `layoutId` or FLIP on indicator","arch":"SaaS, Premium, Funky","fallback":"Instant position jump","core":false},{"id":"MD-30","slug":"radial-ripple-feedback","name":"Pointer-Origin Tactile Ripple Feedback","cat":"Micro/Feedback","trigger":"Click/tap","curve":"320\u2013520ms; ease-out, fade to 0","stack":"Pseudo-element or span + WAAPI scale/opacity","arch":"SaaS, Athletic, Funky","fallback":"No ripple (rely on color/press state)","core":false},{"id":"MD-31","slug":"parallax-card-tilt","name":"Pointer-Coupled 3D Tilt with Specular Tracking","cat":"Card/Pointer","trigger":"Pointer move (hover)","curve":"120\u2013200ms tilt follow; reset 200\u2013280ms","stack":"JS pointer \u2192 `rotateX/Y` + specular gradient position","arch":"Premium, Lusion, Athletic","fallback":"No tilt (flat card)","core":false},{"id":"MD-32","slug":"scroll-linked-progress","name":"CSS Scroll-Driven Progress Timeline","cat":"Scroll/Progress","trigger":"Scroll progress","curve":"Driven by scroll timeline (no duration)","stack":"CSS `animation-timeline: scroll()` / view()","arch":"Editorial, Premium, SaaS docs","fallback":"Static progress bar at 100% or hidden","core":false},{"id":"MD-33","slug":"physics-drag-throw","name":"Inertia Momentum Flick & Snap-to-Target","cat":"Gesture/Carousel","trigger":"Drag release","curve":"Momentum decay + snap 240\u2013400ms spring","stack":"Pointer drag + velocity projection + spring snap (Motion/draggable)","arch":"Athletic, Funky, Lusion","fallback":"Disable drag or instant snap","core":false},{"id":"MD-34","slug":"breathing-idle-pulse","name":"Restrained Ambient Live-Status Pulse","cat":"Ambient/Status","trigger":"Idle (continuous)","curve":"1600\u20132800ms loop; ease-in-out, low amplitude","stack":"CSS animation or WAAPI loop (pause when offscreen)","arch":"SaaS, Premium, Athletic","fallback":"Static dot/badge","core":false}];
+  const DESIGN_LAWS = [{"id":"UX-01","group":"Laws of UX","name":"Hick\u2019s Law","metric":"\u22645\u20137 choices/menu","rule":"Decision time grows logarithmically with choices; break complex flows into progressive steps."},{"id":"UX-02","group":"Laws of UX","name":"Fitts\u2019s Law","metric":"\u226544\u00d744px target","rule":"Make primary controls large and close to resting pointer/thumb zones with safe spacing."},{"id":"UX-03","group":"Laws of UX","name":"Jakob\u2019s Law","metric":"Standard landmarks","rule":"Keep mental models familiar (logo\u2192home, nav top/left, search `/`, command `\u2318K`)."},{"id":"UX-04","group":"Laws of UX","name":"Miller\u2019s Law","metric":"5\u20139 chunks max","rule":"Chunk dense content into scannable groups of 3\u20135 items with clear hierarchy."},{"id":"UX-05","group":"Laws of UX","name":"Tesler\u2019s Law","metric":"Absorb in system","rule":"Shift irreducible complexity into smart defaults & computation rather than user burden."},{"id":"UX-06","group":"Laws of UX","name":"Doherty Threshold","metric":"<400ms feedback","rule":"Respond within 100ms for instant feel and <400ms with optimistic UI or skeletons."},{"id":"UX-07","group":"Laws of UX","name":"Aesthetic-Usability Effect","metric":"Craft = trust","rule":"Deliberate proportion, contrast, and typography elevate perceived reliability."},{"id":"UX-08","group":"Laws of UX","name":"Peak-End Rule","metric":"Memorable hero & exit","rule":"Invest craft in the emotional peak (hero/core action) and completion state."},{"id":"UX-09","group":"Laws of UX","name":"Goal-Gradient Effect","metric":"Visible progress","rule":"Show step progress and remaining effort to accelerate task completion."},{"id":"UX-10","group":"Laws of UX","name":"Von Restorff Effect","metric":"1 focal accent","rule":"Isolate the single primary CTA with distinct contrast so it commands immediate focus."},{"id":"UX-11","group":"Laws of UX","name":"Serial Position Effect","metric":"First & last slots","rule":"Place highest-value actions at the start and end of navigation bars and lists."},{"id":"UX-12","group":"Laws of UX","name":"Occam\u2019s Razor","metric":"Subtract first","rule":"Prefer the simplest layout/control that achieves the task with zero ornamental clutter."},{"id":"UX-13","group":"Laws of UX","name":"Parkinson\u2019s Law","metric":"Trim friction","rule":"Reduce fields and steps so completion stays crisp before abandonment sets in."},{"id":"UX-14","group":"Laws of UX","name":"Postel\u2019s Law","metric":"Forgiving input","rule":"Be liberal in input formats accepted, strict and crystal-clear in output rendered."},{"id":"UX-15","group":"Laws of UX","name":"Zeigarnik Effect","metric":"Resume cues","rule":"Surface incomplete checklists and draft badges so users naturally finish workflows."},{"id":"UX-16","group":"Laws of UX","name":"Pareto Principle (80/20)","metric":"Prioritize core 20%","rule":"Optimize the 20% of controls driving 80% of user outcomes above the fold."},{"id":"UX-17","group":"Laws of UX","name":"Choice Overload","metric":"1 recommended pick","rule":"Highlight a clear default and group secondary choices so users never stall."},{"id":"UX-18","group":"Laws of UX","name":"Chunking","metric":"3\u20135 items/group","rule":"Split long strings, forms, and settings into labeled semantic clusters."},{"id":"UX-19","group":"Laws of UX","name":"Cognitive Load","metric":"1 primary task/view","rule":"Minimize extraneous decoration and simultaneous competing cues on every screen."},{"id":"UX-20","group":"Laws of UX","name":"Mental Model","metric":"Domain language","rule":"Align controls, labels, and spatial metaphors with how users already think about the domain."},{"id":"UX-21","group":"Laws of UX","name":"Working Memory","metric":"Zero recall tax","rule":"Keep context visible in-place (filters, active step, live totals) instead of forcing recall."},{"id":"GS-01","group":"Gestalt","name":"Law of Proximity","metric":"Tighter intra-group gap","rule":"Label-to-field gap must be noticeably smaller than field-to-field gap (e.g. 6px vs 20px)."},{"id":"GS-02","group":"Gestalt","name":"Law of Similarity","metric":"Consistent tokens","rule":"Interactive affordances share consistent shape, weight, and accent semantics."},{"id":"GS-03","group":"Gestalt","name":"Law of Common Region","metric":"1px hairline cards","rule":"Use crisp 1px borders or subtle tonal stepping to bind related metrics into a region."},{"id":"GS-04","group":"Gestalt","name":"Law of Uniform Connectedness","metric":"Explicit connectors","rule":"Link multi-step flows or hierarchy nodes with clear hairlines or rails."},{"id":"GS-05","group":"Gestalt","name":"Law of Closure","metric":"Clean silhouettes","rule":"Use clean geometric marks and grid rhythm the eye completes effortlessly."},{"id":"GS-06","group":"Gestalt","name":"Law of Figure-Ground","metric":"Clear plane depth","rule":"Maintain unmistakable luminance separation between ground, elevated surface, and modal."},{"id":"GS-07","group":"Gestalt","name":"Law of Pr\u00e4gnanz","metric":"Simple geometry","rule":"Reduce complex diagrams to clear, low-entropy geometric forms."},{"id":"GS-08","group":"Gestalt","name":"Law of Common Fate","metric":"Synced motion","rule":"Elements moving together in the same direction/timing read as one unified group."},{"id":"VL-01","group":"Visual Laws","name":"60-30-10 Color Ratio","metric":"60% / 30% / 10%","rule":"60% quiet ground, 30% elevated surface & ink, 10% intentional pigment accents."},{"id":"VL-02","group":"Visual Laws","name":"WCAG 2.2 Contrast Law","metric":"\u22654.5:1 / \u22653:1","rule":"4.5:1 minimum for body text, 3:1 minimum for large display & UI icons/borders."},{"id":"VL-03","group":"Visual Laws","name":"8pt Spatial Grid & 45\u201375ch","metric":"8px scale \u00b7 65ch","rule":"Anchor rhythm to 4/8px multiples and constrain prose width to 45\u201375 characters."},{"id":"VL-04","group":"Visual Laws","name":"Dieter Rams\u2019 10 Principles","metric":"As little as possible","rule":"Honest, thorough, unobtrusive, long-lasting craft with zero decorative AI slop."}];
+  const DIRECTIONS = [{"opt":"Option 01","name":"Editorial Swiss Monograph","palette":"SW-003 / Swiss Grid","ta":"TA-04 \u00b7 TA-11","fx":"FX-18 \u00b7 FX-07","md":"MD-06 \u00b7 MD-17","stack":"Tailwind v4 + Radix + Motion"},{"opt":"Option 02","name":"Real-Time 3D Narrative Stage","palette":"SW-006 / Deep Ink","ta":"TA-16 \u00b7 TA-28","fx":"FX-34 \u00b7 FX-28","md":"MD-01 \u00b7 MD-09","stack":"Three.js + R3F + Drei + Lenis"},{"opt":"Option 03","name":"Apple-Style Scroll-Scrubbed Launch","palette":"SW-112 / Obsidian + Ivory","ta":"TA-17 \u00b7 TA-31","fx":"FX-22 \u00b7 FX-10","md":"MD-09 \u00b7 MD-32","stack":"R3F + GSAP ScrollTrigger + Lenis"},{"opt":"Option 04","name":"Tactile Athletic / Consumer Bento","palette":"SW-219 / Obsidian + Lime","ta":"TA-06 \u00b7 TA-09","fx":"FX-35 \u00b7 FX-16","md":"MD-02 \u00b7 MD-29","stack":"Tailwind v4 + Motion layoutId + Radix"},{"opt":"Option 05","name":"Risograph Indie Studio / Zine","palette":"SW-001 / Riso Spot Ink","ta":"TA-08 \u00b7 TA-18","fx":"FX-07 \u00b7 FX-06","md":"MD-11 \u00b7 MD-18","stack":"Tailwind v4 + Motion + SVG Filters"},{"opt":"Option 06","name":"High-Density Precision Workbench","palette":"Flexoki / Braun Studio","ta":"TA-02 \u00b7 TA-09","fx":"FX-21 \u00b7 FX-35","md":"MD-27 \u00b7 MD-15","stack":"shadcn/ui + TanStack Table + cmdk"},{"opt":"Option 07","name":"Spatial Walkthrough / Gallery","palette":"SW-042 / Mineral Archival","ta":"TA-23 \u00b7 TA-27","fx":"FX-19 \u00b7 FX-04","md":"MD-01 \u00b7 MD-33","stack":"Three.js / CSS 3D + GSAP + Lenis"},{"opt":"Option 08","name":"Luxury Quiet-Craft Lookbook","palette":"SW-078 / Nippon Washi","ta":"TA-19 \u00b7 TA-25","fx":"FX-08 \u00b7 FX-24","md":"MD-17 \u00b7 MD-06","stack":"Tailwind v4 + Motion + Instrument Serif"},{"opt":"Option 09","name":"Kinetic Brutalist / Typographic Poster","palette":"Bauhaus Albers Primary","ta":"TA-07 \u00b7 TA-20","fx":"FX-09 \u00b7 FX-23","md":"MD-07 \u00b7 MD-26","stack":"GSAP SplitText + Variable Fonts + CSS Grid"},{"opt":"Option 10","name":"Agentic Live-Build / Generative Lab","palette":"SW-165 / Gruvbox Dark","ta":"TA-03 \u00b7 TA-01","fx":"FX-20 \u00b7 FX-01","md":"MD-12 \u00b7 MD-04","stack":"React + Canvas 2D + Motion Primitives"}];
+
+  const osReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const state = {
+    theme: 'dark',
+    manualReducedMotion: null,
+    activeTab: 'colors',
+    activePalette: null,
+  };
+
+  const activeAnims = new Set();
+
+  function isReduced() {
+    return state.manualReducedMotion !== null ? state.manualReducedMotion : osReduce.matches;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 1900);
+  }
+
+  async function copyText(str, label) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(str);
+      } else { throw new Error('fallback'); }
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    showToast(label || 'Copied to clipboard');
+  }
+
+  function hexToRgb(hex) {
+    const v = hex.replace('#', '');
+    return [parseInt(v.slice(0,2),16), parseInt(v.slice(2,4),16), parseInt(v.slice(4,6),16)];
+  }
+  function relLum(hex) {
+    const [r,g,b] = hexToRgb(hex).map(c => {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function contrastRatio(a, b) {
+    const l1 = relLum(a), l2 = relLum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+
+  function pickCompliantText(bgHex, candidates, fallbackDark, fallbackLight) {
+    for (const c of candidates) {
+      if (contrastRatio(bgHex, c) >= 4.5) return c;
+    }
+    return contrastRatio(bgHex, fallbackDark) >= contrastRatio(bgHex, fallbackLight) ? fallbackDark : fallbackLight;
+  }
+
+  function deriveTokens(pal) {
+    const swatches = pal.c.map(([name, hex]) => ({ name, hex, lum: relLum(hex) }));
+    const sorted = [...swatches].sort((a, b) => a.lum - b.lum);
+    const dark = sorted[0];
+    const light = sorted[sorted.length - 1];
+    const useDarkGround = pal.p === 'dark-leaning' || (dark.lum < 0.08 && light.lum < 0.75);
+    const ground = useDarkGround ? (dark.lum < 0.1 ? dark.hex : '#111318') : (light.lum > 0.65 ? light.hex : '#f5f2eb');
+    const ink = pickCompliantText(ground, [light.hex, dark.hex], '#15161a', '#f1f2f5');
+    const accent1 = swatches.find(s => s.hex !== ground && s.hex !== ink)?.hex || swatches[0].hex;
+    const accent2 = swatches.find(s => s.hex !== ground && s.hex !== ink && s.hex !== accent1)?.hex || swatches[swatches.length - 1].hex;
+    const kickerColor = pickCompliantText(ground, [accent1, accent2, ink], '#15161a', '#f1f2f5');
+    // Guarantee primary CTA contrast >= 4.5:1 across all 358 palettes.
+    let ctaBg = accent1;
+    let ctaInk = contrastRatio(ctaBg, '#111318') >= contrastRatio(ctaBg, '#ffffff') ? '#111318' : '#ffffff';
+    if (contrastRatio(ctaBg, ctaInk) < 4.5) {
+      ctaBg = ink;
+      ctaInk = ground;
+    }
+    return {
+      ground,
+      elevated: relLum(ground) > 0.35 ? '#ffffff' : '#181b24',
+      border: relLum(ground) > 0.35 ? 'rgba(21,22,26,0.16)' : 'rgba(236,238,242,0.16)',
+      ink,
+      accent1,
+      accent2,
+      kickerColor,
+      ctaBg,
+      ctaInk,
+      cr: contrastRatio(ground, ink).toFixed(2),
+      kickerCr: contrastRatio(ground, kickerColor).toFixed(2),
+      ctaCr: contrastRatio(ctaBg, ctaInk).toFixed(2),
+    };
+  }
+
+  function normalizePalettes() {
+    const sw = SANZO_348.map(item => ({
+      id: item.id,
+      title: `${item.id} · Sanzo Wada #${item.n}`,
+      source: 'sanzo',
+      p: item.p,
+      c: item.c,
+      count: item.c.length,
+    }));
+    const cu = CURATED_SYSTEMS.map(item => ({
+      id: item.id,
+      title: `${item.id} · ${item.name}`,
+      source: 'curated',
+      p: item.mood.includes('dark') ? 'dark-leaning' : (item.mood.includes('light') ? 'light-leaning' : 'balanced'),
+      c: item.colors,
+      count: item.colors.length,
+    }));
+    return [...sw, ...cu];
+  }
+
+  const ALL_PALETTES = normalizePalettes();
+
+  function selectPalette(pal) {
+    state.activePalette = pal;
+    const tok = deriveTokens(pal);
+    const canvas = document.getElementById('previewCanvas');
+    canvas.style.background = tok.ground;
+    canvas.style.color = tok.ink;
+    document.getElementById('previewKicker').textContent = pal.title;
+    document.getElementById('previewKicker').style.color = tok.kickerColor;
+    const pCta = document.getElementById('previewPrimaryCta');
+    pCta.style.background = tok.ctaBg;
+    pCta.style.color = tok.ctaInk;
+    const sCta = document.getElementById('previewSecondaryCta');
+    sCta.style.borderColor = tok.kickerColor;
+    sCta.style.color = tok.ink;
+    document.getElementById('previewContrast').textContent = `Ink ${tok.cr}:1 · Kicker ${tok.kickerCr}:1 · CTA ${tok.ctaCr}:1 (WCAG AA PASS)`;
+
+    const swList = document.getElementById('previewSwatches');
+    swList.innerHTML = '';
+    pal.c.forEach(([name, hex]) => {
+      const pill = document.createElement('div');
+      pill.className = 'swatch-pill';
+      pill.innerHTML = `<span class="swatch-dot" style="background:${hex}"></span><span>${name}</span><span class="tnum" style="color:var(--ink-dim)">${hex}</span>`;
+      swList.append(pill);
+    });
+
+    const cssBlock = `/* ${pal.title} */
+@theme {
+  --color-ground: ${tok.ground};
+  --color-elevated: ${tok.elevated};
+  --color-border: ${tok.border};
+  --color-ink: ${tok.ink};
+  --color-accent-1: ${tok.accent1};
+  --color-accent-2: ${tok.accent2};
+}`;
+    document.getElementById('previewTokens').textContent = cssBlock;
+    document.querySelectorAll('#paletteGrid .pal-card').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.id === pal.id ? 'true' : 'false');
+    });
+  }
+
+  function renderPalettes() {
+    const q = document.getElementById('colorSearch').value.trim().toLowerCase();
+    const src = document.getElementById('colorSource').value;
+    const cnt = document.getElementById('colorCount').value;
+    const pol = document.getElementById('colorPolarity').value;
+    const filtered = ALL_PALETTES.filter(p => {
+      if (src !== 'all' && p.source !== src) return false;
+      if (cnt !== 'ALL' && String(p.count) !== cnt) return false;
+      if (pol !== 'ALL' && p.p !== pol) return false;
+      if (q) {
+        const hay = `${p.id} ${p.title} ${p.c.map(x => x.join(' ')).join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const grid = document.getElementById('paletteGrid');
+    grid.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    filtered.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pal-card';
+      btn.dataset.id = p.id;
+      btn.setAttribute('aria-pressed', state.activePalette && state.activePalette.id === p.id ? 'true' : 'false');
+      const bars = p.c.map(([, hex]) => `<span class="pal-bar" style="background:${hex}"></span>`).join('');
+      const names = p.c.map(([name]) => name).join(' · ');
+      btn.innerHTML = `<div class="pal-bars" aria-hidden="true">${bars}</div><div class="pal-info"><div class="pal-head"><span class="pal-id">${p.id}</span><span class="pal-badge">${p.count}c · ${p.p.split('-')[0]}</span></div><div class="pal-names">${names}</div></div>`;
+      btn.addEventListener('click', () => selectPalette(p));
+      frag.append(btn);
+    });
+    grid.append(frag);
+    const total = src === 'sanzo' ? 348 : (src === 'curated' ? CURATED_SYSTEMS.length : ALL_PALETTES.length);
+    document.getElementById('colorReadout').textContent = `Showing ${filtered.length} / ${total}`;
+  }
+
+  function runPreviewAnim(box, id, slug) {
+    if (isReduced()) return;
+    const s = slug || '';
+    let frames;
+    let opts = { duration: 520, easing: 'cubic-bezier(0.2, 0.9, 0.2, 1)' };
+    if (/shake/.test(s)) {
+      frames = [{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }];
+      opts = { duration: 320, easing: 'ease-out' };
+    } else if (/flip|book|cylinder|record/.test(s)) {
+      frames = [{ transform: 'perspective(540px) rotateY(-180deg)' }, { transform: 'perspective(540px) rotateY(0deg)' }];
+    } else if (/zoom|flythrough|hyperspace|exploded/.test(s)) {
+      frames = [{ transform: 'perspective(500px) scale(0.55) translateZ(-160px)', opacity: 0 }, { transform: 'perspective(500px) scale(1.06) translateZ(20px)', opacity: 1, offset: 0.72 }, { transform: 'perspective(500px) scale(1) translateZ(0)', opacity: 1 }];
+    } else if (/dot-matrix|clip|mask|shutter|rift|curtain|ascii/.test(s)) {
+      frames = [{ clipPath: 'circle(0% at 50% 50%)', opacity: 0.25 }, { clipPath: 'circle(110% at 50% 50%)', opacity: 1 }];
+    } else if (/liquid|metaball|morph|genie|ribbon|aurora/.test(s)) {
+      frames = [{ borderRadius: '8px', transform: 'scale(1,1)' }, { borderRadius: '38% 62% 54% 46% / 48% 36% 64% 52%', transform: 'scale(1.08, 0.92)' }, { borderRadius: '8px', transform: 'scale(1,1)' }];
+      opts = { duration: 640, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' };
+    } else if (/glitch|pixel-sort/.test(s)) {
+      frames = [{ transform: 'translateX(0)', filter: 'none' }, { transform: 'translateX(-6px) skewX(10deg)', filter: 'drop-shadow(3px 0 0 #ff6b4a)' }, { transform: 'translateX(5px) skewX(-8deg)', filter: 'drop-shadow(-3px 0 0 #00d9a5)' }, { transform: 'translateX(0)', filter: 'none' }];
+      opts = { duration: 240, easing: 'steps(4, end)' };
+    } else if (/pop-in|overshoot|burst|elastic|magnetic|anticipation/.test(s)) {
+      frames = [{ transform: 'scale(0.68)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: 0.68 }, { transform: 'scale(1)', opacity: 1 }];
+      opts = { duration: 420, easing: 'cubic-bezier(0.2, 1.35, 0.3, 1)' };
+    } else if (/light-sweep|foil|shimmer|spotlight/.test(s)) {
+      frames = [{ boxShadow: 'inset -120px 0 0 rgba(0,217,165,0)' }, { boxShadow: 'inset 0 0 24px rgba(0,217,165,0.35)' }, { boxShadow: 'inset 120px 0 0 rgba(0,217,165,0)' }];
+      opts = { duration: 560, easing: 'ease-in-out' };
+    } else if (/line-draw|typewriter|agentic|count-up|progress/.test(s)) {
+      frames = [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }];
+      opts = { duration: 520, easing: 'steps(10, end)' };
+    } else if (/tilt|parallax|warped|origami|skew|momentum|drag/.test(s)) {
+      frames = [{ transform: 'perspective(500px) rotateX(18deg) rotateY(-18deg) translateY(8px)' }, { transform: 'perspective(500px) rotateX(-8deg) rotateY(10deg) translateY(-4px)', offset: 0.55 }, { transform: 'perspective(500px) rotateX(0) rotateY(0) translateY(0)' }];
+    } else {
+      frames = [{ transform: 'translateY(14px) scale(0.95)', opacity: 0.15 }, { transform: 'translateY(0) scale(1)', opacity: 1 }];
+    }
+    const anim = box.animate(frames, opts);
+    activeAnims.add(anim);
+    anim.onfinish = () => activeAnims.delete(anim);
+    anim.oncancel = () => activeAnims.delete(anim);
+  }
+
+  function cancelAllAnims() {
+    activeAnims.forEach(a => a.cancel());
+    activeAnims.clear();
+  }
+
+  function renderFx() {
+    const q = document.getElementById('fxSearch').value.trim().toLowerCase();
+    const gpu = document.getElementById('fxGpu').value;
+    const filtered = FX_ITEMS.filter(item => {
+      if (gpu !== 'ALL' && item.gpu !== gpu) return false;
+      if (q && !`${item.id} ${item.slug} ${item.name} ${item.cat} ${item.stack}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const grid = document.getElementById('fxGrid');
+    grid.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    filtered.forEach(item => {
+      const card = document.createElement('article');
+      card.className = 'fx-card';
+      card.dataset.id = item.id;
+      card.dataset.slug = item.slug;
+      card.innerHTML = `
+        <div class="fx-head"><span class="fx-id">${item.id}</span><span class="fx-cat">${item.cat} · ${item.gpu} GPU</span></div>
+        <div class="fx-stage" role="button" tabindex="0" aria-label="Play ${item.name} preview">
+          <span class="fx-slug">${item.slug}</span>
+          <div class="fx-demo-box">${item.name}</div>
+        </div>
+        <div class="fx-body">
+          <div class="fx-title">${item.name}</div>
+          <div class="fx-meta">Trigger: ${item.trigger} · Stack: ${item.stack} · Archetypes: ${item.arch}</div>
+          <div class="fx-fallback">Reduced motion: ${item.fallback}</div>
+        </div>
+        <div class="fx-foot">
+          <button type="button" class="btn btn-sm play-btn">Play Preview</button>
+          <button type="button" class="btn btn-sm copy-btn">Copy Spec</button>
+        </div>`;
+      const box = card.querySelector('.fx-demo-box');
+      const stage = card.querySelector('.fx-stage');
+      const play = () => runPreviewAnim(box, item.id, item.slug);
+      stage.addEventListener('click', play);
+      stage.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } });
+      card.querySelector('.play-btn').addEventListener('click', play);
+      card.querySelector('.copy-btn').addEventListener('click', () => {
+        copyText(`${item.id} (${item.slug}) — ${item.name}\nStack: ${item.stack} | GPU: ${item.gpu} | Archetypes: ${item.arch}\nReduced-Motion Fallback: ${item.fallback}\nReference: references/visual-effects.md (${item.id})`, `${item.id} spec copied`);
+      });
+      frag.append(card);
+    });
+    grid.append(frag);
+    document.getElementById('fxReadout').textContent = `Showing ${filtered.length} / ${FX_ITEMS.length}`;
+  }
+
+  function renderMd() {
+    const q = document.getElementById('mdSearch').value.trim().toLowerCase();
+    const tier = document.getElementById('mdTier').value;
+    const filtered = MD_ITEMS.filter(item => {
+      if (tier === 'core' && !item.core) return false;
+      if (tier === 'web' && item.core) return false;
+      if (q && !`${item.id} ${item.slug} ${item.name} ${item.cat} ${item.curve} ${item.stack}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const grid = document.getElementById('mdGrid');
+    grid.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    filtered.forEach(item => {
+      const card = document.createElement('article');
+      card.className = 'fx-card';
+      card.dataset.id = item.id;
+      card.dataset.slug = item.slug;
+      card.innerHTML = `
+        <div class="fx-head"><span class="fx-id">${item.id}</span><span class="fx-cat">${item.cat}</span></div>
+        <div class="fx-stage" role="button" tabindex="0" aria-label="Play ${item.name} motion preview">
+          <span class="fx-slug">${item.slug}</span>
+          <div class="fx-demo-box">${item.name}</div>
+        </div>
+        <div class="fx-body">
+          <div class="fx-title">${item.name}</div>
+          <div class="fx-meta">Physics: ${item.curve}</div>
+          <div class="fx-fallback">Reduced motion: ${item.fallback}</div>
+        </div>
+        <div class="fx-foot">
+          <button type="button" class="btn btn-sm play-btn">Play Motion</button>
+          <button type="button" class="btn btn-sm copy-btn">Copy Spec</button>
+        </div>`;
+      const box = card.querySelector('.fx-demo-box');
+      const stage = card.querySelector('.fx-stage');
+      const play = () => runPreviewAnim(box, item.id, item.slug);
+      stage.addEventListener('click', play);
+      stage.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } });
+      card.querySelector('.play-btn').addEventListener('click', play);
+      card.querySelector('.copy-btn').addEventListener('click', () => {
+        copyText(`${item.id} (${item.slug}) — ${item.name}\nCurve/Physics: ${item.curve}\nStack: ${item.stack} | Reduced-Motion Fallback: ${item.fallback}\nReference: references/motion-design.md (${item.id})`, `${item.id} spec copied`);
+      });
+      frag.append(card);
+    });
+    grid.append(frag);
+    document.getElementById('mdReadout').textContent = `Showing ${filtered.length} / ${MD_ITEMS.length}`;
+  }
+
+  function renderLaws() {
+    const q = document.getElementById('lawSearch').value.trim().toLowerCase();
+    const grp = document.getElementById('lawGroup').value;
+    const filtered = DESIGN_LAWS.filter(l => {
+      if (grp !== 'ALL' && l.group !== grp) return false;
+      if (q && !`${l.id} ${l.name} ${l.group} ${l.metric} ${l.rule}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const grid = document.getElementById('lawGrid');
+    grid.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    filtered.forEach(l => {
+      const card = document.createElement('article');
+      card.className = 'law-card';
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><span class="fx-id">${l.id}</span><span class="fx-cat">${l.group}</span></div><div class="fx-title">${l.name}</div><span class="law-metric">${l.metric}</span><p class="fx-meta">${l.rule}</p>`;
+      frag.append(card);
+    });
+    grid.append(frag);
+    document.getElementById('lawReadout').textContent = `Showing ${filtered.length} / ${DESIGN_LAWS.length}`;
+  }
+
+  function renderDirections() {
+    const tbody = document.getElementById('dirTableBody');
+    tbody.innerHTML = DIRECTIONS.map(d => `
+      <tr>
+        <td class="tnum" style="color:var(--accent-1);font-weight:700;">${d.opt}</td>
+        <td style="font-weight:600;">${d.name}</td>
+        <td class="tnum">${d.palette}</td>
+        <td class="tnum">${d.ta}</td>
+        <td class="tnum">${d.fx}</td>
+        <td class="tnum">${d.md}</td>
+        <td>${d.stack}</td>
+      </tr>`).join('');
+  }
+
+  // Accessible Tabs
+  const tabBtns = Array.from(document.querySelectorAll('[role="tab"]'));
+  function activateTab(tabId) {
+    cancelAllAnims();
+    state.activeTab = tabId;
+    tabBtns.forEach(btn => {
+      const active = btn.id === `tab-${tabId}`;
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      btn.tabIndex = active ? 0 : -1;
+      document.getElementById(btn.getAttribute('aria-controls')).hidden = !active;
+    });
+  }
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => activateTab(btn.id.replace('tab-', '')));
+    btn.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const next = tabBtns[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length];
+        next.focus();
+        activateTab(next.id.replace('tab-', ''));
+      }
+    });
+  });
+
+  // Controls
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.getElementById('themeBtn').textContent = state.theme === 'dark' ? 'Chalk Light' : 'Obsidian Dark';
+  });
+
+  function syncRm() {
+    const active = isReduced();
+    document.documentElement.classList.toggle('reduced-motion', active);
+    const btn = document.getElementById('rmBtn');
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.textContent = active ? 'Reduced Motion: On' : 'Reduced Motion: Off';
+    if (active) cancelAllAnims();
+  }
+  document.getElementById('rmBtn').addEventListener('click', () => {
+    state.manualReducedMotion = !isReduced();
+    syncRm();
+  });
+  osReduce.addEventListener('change', () => {
+    if (state.manualReducedMotion === null) syncRm();
+  });
+
+  document.getElementById('copyCssBtn').addEventListener('click', () => {
+    copyText(document.getElementById('previewTokens').textContent, 'CSS @theme tokens copied');
+  });
+  document.getElementById('copyGateBtn').addEventListener('click', () => {
+    copyText('UI Forge Mandatory Gate: Propose at least 10 genuinely distinct website directions (Option 01..Option 10) specifying layout paradigm, Sanzo Wada SW-### or curated color system, typography, TA-*, FX-*, MD-*, design laws, and GitHub stack. Wait for user choice or remix modifications before locking design-contract.md and building.', '10-Direction Gate prompt copied');
+  });
+
+  ['colorSearch', 'colorSource', 'colorCount', 'colorPolarity'].forEach(id =>
+    document.getElementById(id).addEventListener('input', renderPalettes));
+  ['fxSearch', 'fxGpu'].forEach(id =>
+    document.getElementById(id).addEventListener('input', renderFx));
+  ['mdSearch', 'mdTier'].forEach(id =>
+    document.getElementById(id).addEventListener('input', renderMd));
+  ['lawSearch', 'lawGroup'].forEach(id =>
+    document.getElementById(id).addEventListener('input', renderLaws));
+
+  // Initial render
+  syncRm();
+  selectPalette(ALL_PALETTES[0]);
+  renderPalettes();
+  renderFx();
+  renderMd();
+  renderLaws();
+  renderDirections();
+})();
+</script>
+</body>
+</html>

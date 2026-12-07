@@ -10,17 +10,22 @@ import { fileURLToPath } from 'node:url';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 
+const CLI_ARGS = process.argv.slice(2);
+const ALLOW_TEMPLATE = CLI_ARGS.includes('--allow-template');
+const EXPLICIT_ARG = CLI_ARGS.find((a) => !a.startsWith('--')) || null;
+
 function resolveContractPath() {
-  const arg = process.argv[2];
-  if (arg) {
+  if (EXPLICIT_ARG) {
     // Never silently fall through when the caller passed an explicit path.
-    return path.resolve(process.cwd(), arg);
+    return path.resolve(process.cwd(), EXPLICIT_ARG);
   }
   const candidates = [
     path.resolve(process.cwd(), 'design-contract.md'),
     path.resolve(process.cwd(), 'references', 'design-contract.md'),
-    path.resolve(SCRIPT_DIR, '..', 'references', 'design-contract.md'),
   ];
+  if (ALLOW_TEMPLATE) {
+    candidates.push(path.resolve(SCRIPT_DIR, '..', 'references', 'design-contract.md'));
+  }
 
   for (const candidate of candidates) {
     if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;
@@ -34,7 +39,7 @@ const SLOP_PATTERNS = [
   { name: 'Generic purple/neon gradient', re: /(violet|purple|neon|cyan|magenta).{0,30}(gradient|glow|drop-shadow)/i },
   { name: 'Washed-out glassmorphism blobs', re: /(backdrop-blur|glassmorphism|frosted-glass|blur-xl)/i },
   { name: 'Lorem ipsum placeholder', re: /lorem ipsum|ipsum|placeholder text|fake content/i },
-  { name: 'Dead/decorative button', re: /(btn-primary|button).{0,50}(#|javascript:void|onclick="alert")/i },
+  { name: 'Dead/decorative button', re: /(?:<a\b[^>]*href\s*=\s*["']#["']|href\s*=\s*["']#["']|javascript:void\s*\(|onclick\s*=\s*["']alert\s*\()/i },
   { name: 'External HDR/CDN asset fragility', re: /(https?:\/\/).*(\.hdr|\.hdri|\.exr)/i },
   { name: 'Generic AI slop accent', re: /(#(6366f1|8b5cf6|a855f7|c084fc|d8b4fe)|#(06b6d4|22d3ee|67e8f9|818cf8|a5b4fc))/i },
 ];
@@ -148,30 +153,55 @@ function checkKineticTypography(content) {
   };
 }
 
-function uniqueIds(content, re) {
-  return new Set(content.match(re) || []);
+function checkTemplatePlaceholders(content) {
+  if (ALLOW_TEMPLATE) return [];
+  const matches = content.match(/\{\{[A-Z0-9_]+\}\}/g) || [];
+  return [...new Set(matches)];
 }
 
-// Non-breaking recognition of the upgraded memory catalogs.
-// Counts Color (SW-###), Visual (FX-*), and Motion (MD-*) references and enforces
-// a reduced-motion acknowledgment whenever visual or motion effects are selected.
 function checkMemoryIds(content) {
-  const swIds = uniqueIds(content, /\bSW-(?:00[1-9]|0[1-9]\d|[12]\d{2}|3[0-4]\d)\b/g);
-  const fxIds = uniqueIds(content, /\bFX-(?:0[1-9]|[12]\d|3[0-6])\b/g);
-  const mdIds = uniqueIds(content, /\bMD-(?:0[1-9]|[12]\d|3[0-4])\b/g);
+  const validSw = new Set();
+  const validTa = new Set();
+  const validFx = new Set();
+  const validMd = new Set();
+  const invalidIds = [];
+
+  for (const match of content.matchAll(/\b(SW|TA|FX|MD)-(\d+)\b/g)) {
+    const [, prefix, digits] = match;
+    const id = `${prefix}-${digits}`;
+    const num = Number(digits);
+    if (prefix === 'SW') {
+      if (digits.length === 3 && num >= 1 && num <= 348) validSw.add(id);
+      else invalidIds.push(`${id} (valid: SW-001..SW-348)`);
+    } else if (prefix === 'TA') {
+      if (digits.length === 2 && num >= 1 && num <= 32) validTa.add(id);
+      else invalidIds.push(`${id} (valid: TA-01..TA-32)`);
+    } else if (prefix === 'FX') {
+      if (digits.length === 2 && num >= 1 && num <= 36) validFx.add(id);
+      else invalidIds.push(`${id} (valid: FX-01..FX-36)`);
+    } else if (prefix === 'MD') {
+      if (digits.length === 2 && num >= 1 && num <= 34) validMd.add(id);
+      else invalidIds.push(`${id} (valid: MD-01..MD-34)`);
+    }
+  }
+
   const hasReducedMotion = /prefers-reduced-motion/i.test(content);
   const issues = [];
 
-  if ((fxIds.size > 0 || mdIds.size > 0) && !hasReducedMotion) {
+  if (invalidIds.length > 0) {
+    issues.push(`Invalid catalog IDs: ${[...new Set(invalidIds)].join(', ')}`);
+  }
+  if ((validFx.size > 0 || validMd.size > 0) && !hasReducedMotion) {
     issues.push(
       'Visual/motion effects are referenced (FX/MD IDs) but `prefers-reduced-motion` is not mentioned.',
     );
   }
 
   return {
-    swCount: swIds.size,
-    fxCount: fxIds.size,
-    mdCount: mdIds.size,
+    swCount: validSw.size,
+    taCount: validTa.size,
+    fxCount: validFx.size,
+    mdCount: validMd.size,
     hasReducedMotion,
     issues,
   };
@@ -179,6 +209,7 @@ function checkMemoryIds(content) {
 
 function main() {
   const content = readContract();
+  const placeholders = checkTemplatePlaceholders(content);
   const slop = checkSlop(content);
   const missing = checkSections(content);
   const missingPalette = checkPalette(content);
@@ -195,6 +226,13 @@ function main() {
   console.log('🔍 UI Forge Anti-Slop Preflight');
   console.log('==============================');
   console.log(`Contract: ${displayPath}`);
+
+  if (placeholders.length > 0) {
+    failures++;
+    console.log('\n❌ UNFILLED TEMPLATE PLACEHOLDERS DETECTED:');
+    console.log(`   • Found ${placeholders.length} unfilled placeholder(s): ${placeholders.slice(0, 8).join(', ')}${placeholders.length > 8 ? '…' : ''}`);
+    console.log('   Fill out a real project design-contract.md (or pass --allow-template for template validation).');
+  }
 
   if (slop.length > 0) {
     failures++;
