@@ -36,6 +36,22 @@
 
 ---
 
+## 2.5 Kinetic Typography & Text Animation Plan
+
+Choose `TA-*` IDs from `references/text-animations.md` using its Archetype → Text Animation Pairing Matrix. Record one choice per occupied slot; static HTML text remains the accessible source of truth.
+
+| Slot | Chosen ID | Where it runs | `prefers-reduced-motion` fallback |
+|:---|:---|:---|:---|
+| Hero animation | `{{TA_XX}}` | {{HERO_SLOT}} | {{HERO_FALLBACK}} |
+| Scroll / emphasis animation | `{{TA_XX}}` | {{SCROLL_SLOT}} | {{SCROLL_FALLBACK}} |
+| Numeric / micro-interaction | `{{TA_XX}}` | {{MICRO_SLOT}} | {{MICRO_FALLBACK}} |
+
+- **Budget:** ≤1 hero effect and ≤2 micro/scroll effects per viewport; never stack RGB Glitch + Gradient Flow + 3D Extrude on one node.
+- **Accessibility:** the semantic parent carries `aria-label` with the final text, every split visual span is `aria-hidden="true"`, and the accessible value stays synchronized on data changes.
+- **Reduced motion:** render the recipe fallback immediately and on a live media-query change; cancel animations, timers, observers, and frame requests.
+
+---
+
 ## 3. Interactive Surface Map
 
 | View / Sub-page | State | Interaction | Motion / 3D treatment |
@@ -78,6 +94,7 @@
 - [ ] No external asset fragility — local `.glb`, procedural `<Lightformer>` over external HDR CDNs
 - [ ] Above-the-fold fits on `1280×800` / `1440×900` without crowding
 - [ ] `prefers-reduced-motion` respected (Lenis `lerp` forced to `1`, scroll jacking off)
+- [ ] Text animation budget respected — ≤1 hero effect, ≤2 micro/scroll effects, no slop stacking (e.g. RGB Glitch + Gradient Flow + 3D Extrude on one node), accessible split-text ARIA (`aria-label` + `aria-hidden` spans)
 
 ---
 
