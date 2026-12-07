@@ -89,6 +89,22 @@ Use these for the **3D centerpiece / interactive models** layer. Prefer `.glb` /
 
 Recipe implementations, reduced-motion fallbacks, and the archetype pairing matrix live in [`references/text-animations.md`](./text-animations.md). Use these showcases for visual direction and source patterns; pick the concrete `TA-*` IDs from the recipe reference.
 
+### B7 — Spatial, WebGL, Motion & Color System References
+
+| # | Reference | Exceptional quality | Live URL | Open-source repo / dataset | Stack / techniques to sample | Best sampled for prompts like… |
+|---|-----------|---------------------|----------|----------------------------|------------------------------|-------------------------------|
+| V-01 | **Sanzo Wada — A Dictionary of Color Combinations (all 348)** | 348 historic combinations across 159 pigments, each with a stable `SW-###` ID; the antidote to ad-hoc palettes | [Figma community file](https://www.figma.com/design/509ovM80smi4FEWSXVsxMP/A-Dictionary-of-Color-Combinations-%E2%80%93-Sanzo-Wada---All-348-Color-Combos--Community-?node-id=0-1&m=dev&t=kJkFbfQZdsm1z79p-1) | [mattdesl/dictionary-of-colour-combinations](https://github.com/mattdesl/dictionary-of-colour-combinations) · local [`data/sanzo-wada-348.json`](./data/sanzo-wada-348.json) | JSON lookup → role mapping → OKLCH derivation → measured WCAG pairs; 60-30-10 area budget | "historic palette", "editorial color system", "avoid AI-slop purple", "Japanese print colors" |
+| V-02 | **Codrops Playground** | Experimental interaction, cursor, mask, WebGL and page-transition demos with source-level breakdowns | [tympanus.net/codrops](https://tympanus.net/codrops/) | Per-demo repositories linked in each article | GSAP + Canvas/WebGL + SVG filters + WAAPI; sample `FX-02`, `FX-09`, `FX-11`, `FX-30`, `MD-03`, `MD-06` | "liquid cursor", "WebGL page transition", "ASCII lens", "warped grid" |
+| V-03 | **Laws of UX** | Precise definitions and engineering checks for Fitts, Hick, Doherty, Miller, Jakob, Tesler, Peak-End and more | [lawsofux.com](https://lawsofux.com/) | — (reference) | Apply measurable thresholds: ≥44×44 targets, <400ms feedback, ≤7±2 chunks, one primary action | "UX-audited product UI", "reduce decision time", "accessible interaction review" |
+| V-04 | **Flexoki** | Warm paper-and-ink palette with coordinated syntax and UI accents, designed for long reading sessions | [stephango.com/flexoki](https://stephango.com/flexoki) | [kepano/flexoki](https://github.com/kepano/flexoki) | CSS custom properties, light/dark surface stepping, accent restraint | "warm documentation site", "readable code surface", "paper-like editorial UI" |
+| V-05 | **Curated open palettes** (Catppuccin, Nord, Gruvbox, Radix Colors) | Production-tested light/dark scales with semantic steps for surfaces, borders, text and interactive states | [catppuccin.com](https://catppuccin.com/palette/) · [nordtheme.com](https://www.nordtheme.com/docs/colors-and-palettes/) · [rosepinetheme.com](https://rosepinetheme.com/palette/) | [catppuccin/catppuccin](https://github.com/catppuccin/catppuccin) · [nordtheme/nord](https://github.com/nordtheme/nord) · [morhetz/gruvbox](https://github.com/morhetz/gruvbox) · [radix-ui/colors](https://github.com/radix-ui/colors) | Map scale steps to ground/elevated/border/ink/accent; retune accents per mode | "developer tool palette", "dark dashboard", "terminal-inspired UI" |
+| V-06 | **Awwwards / CSS Design Awards** | Award-level sites judged on design, usability, creativity and technical execution | [awwwards.com](https://www.awwwards.com/) · [cssdesignawards.com](https://www.cssdesignawards.com/) | — (galleries) | Deconstruct layout, type, transition and WebGL treatment; record concrete techniques rather than copying visuals | "award-winning creative site", "high-impact launch", "experimental portfolio" |
+| V-07 | **Godly / SiteInspire** | Curated directory of distinctive, non-template websites with strong art direction | [godly.website](https://godly.website/) · [siteinspire.com](https://www.siteinspire.com/) | — (galleries) | Study composition, editorial grid, typography and restrained motion language | "distinctive agency site", "editorial portfolio", "non-generic landing page" |
+| V-08 | **Three.js examples + Shadertoy** | Canonical WebGL/WebGPU scenes and shader studies: materials, particles, post-processing, raymarching, domain warping | [threejs.org/examples](https://threejs.org/examples/) · [shadertoy.com](https://www.shadertoy.com/) | [mrdoob/three.js](https://github.com/mrdoob/three.js) | Adapt shader patterns into bounded surfaces; budget one flagship scene; always ship a static poster and reduced-motion fallback | "shader ground", "GPU particles", "interactive 3D hero", "domain-warped background" |
+| V-09 | **Active Theory / Lusion** | Studio-grade real-time WebGL storytelling, spatial transitions and editorial DOM overlays | [activetheory.net](https://activetheory.net/) · [lusion.co](https://lusion.co/) | — (commercial studios) | Mutable motion store, camera choreography, clip-path/shader transitions, persistent canvas | "cinematic 3D narrative", "studio-quality WebGL", "spatial product story" |
+
+Use these references to choose the *system* behind a direction, not to clone a single screen. Record the chosen `SW-###` or curated palette, `FX-*`/`MD-*` recipes, and law thresholds in `design-contract.md`, then verify them against [`color-systems.md`](./color-systems.md), [`visual-effects.md`](./visual-effects.md), [`motion-design.md`](./motion-design.md), and [`design-laws.md`](./design-laws.md).
+
 ---
 
 ## Part C — Prompt → Reference Combination Matrix
@@ -107,6 +123,11 @@ Use this when the user gives a plain-English prompt. Pick 1–3 rows, combine th
 | "kinetic typography hero with scroll reveals" | kinetic, typography, animated, smooth | K-01 + K-02 + K-06 + [`text-animations.md`](./text-animations.md) (`TA-04` + `TA-11` + `TA-31`) | React + Tailwind v4 + Motion + GSAP SplitText + Fontsource |
 | "editorial magazine with hand-set type motion" | editorial, typography, classy, luxury | K-03 + K-06 + [`text-animations.md`](./text-animations.md) (`TA-19`/`TA-25` + `TA-04` + `TA-15`) | React + Tailwind v4 + Motion + GSAP SplitText + Cormorant Garamond/Inter/JetBrains Mono |
 | "dashboard with animated metrics and terminals" | saas, data, kinetic, professional | K-04 + K-05 + [`text-animations.md`](./text-animations.md) (`TA-02` + `TA-09`/`TA-01`) | React + Tailwind v4 + shadcn/ui + NumberFlow + Motion + Geist/JetBrains Mono |
+| "historic or editorial palette that avoids AI slop" | editorial, color, luxury, print | V-01 + C-03 + V-03 | Tailwind v4 + Sanzo Wada JSON (`SW-###`) + Culori + Fontsource + `FX-08`/`MD-17` |
+| "warm paper reading surface or developer docs" | editorial, calm, professional | V-04 + V-05 + S-01 | Tailwind v4 + Flexoki/Radix tokens + Fontsource + `MD-32`/`MD-27` |
+| "WebGL cursor, mask or page-transition effects" | 3d, webgl, motion, experimental | V-02 + V-08 + T-01 | React + Three.js/R3F + GSAP + Canvas + `FX-11`/`FX-30` + `MD-03`/`MD-06` |
+| "design-law audited product UI with measurable targets" | professional, ux, dense | V-03 + S-01 + S-02 | React + Tailwind v4 + shadcn/ui (Radix) + React Aria + `MD-27`/`MD-29` |
+| "award-level creative launch with a spatial centerpiece" | funky, 3d, premium, award | V-06 + V-07 + V-09 + F-01 | React + Tailwind v4 + Three.js/R3F + Drei + GSAP ScrollTrigger + Lenis + `FX-28`/`FX-34` |
 
 ---
 
@@ -170,9 +191,9 @@ Then update Part C's Prompt → Reference Combination Matrix if it maps to a new
 
 ## How this feeds ui-forge
 
-1. **Phase 1 (Design Brief):** match prompt → Part C matrix → select references from Part B + assets from Part A → write `design-contract.md` (aesthetic anchor, palette, typography, motion primitives, 3D models).
-2. **Phase 2 (Subagents):** `ui-forge-foundation` scaffolds tokens/motion (Lenis, GSAP, Motion); `ui-forge-feature` builds pages + Three.js/R3F scenes using the sampled models & techniques.
-3. **Phase 3 (QA):** `browser` subagent checks 0 console errors, broken asset requests, and that motion/3D matches the selected references at desktop + narrow widths.
+1. **Phase 1 (Design Brief):** run the mandatory 10-direction proposal gate from [`direction-proposals.md`](./direction-proposals.md) → match each option to Part C and select references from Part B + assets from Part A → wait for explicit user selection/remix → write `design-contract.md` (chosen direction, `SW-###`/curated palette, typography, `TA-*`/`FX-*`/`MD-*`, governing laws, 3D models, stack).
+2. **Phase 2 (Subagents):** `ui-forge-foundation` implements the locked palette tokens, `MD-*` physics, `FX-*` hosts/fallbacks, and accessible kinetic-text primitives; `ui-forge-feature` builds pages + Three.js/R3F scenes using the sampled models and `FX-*`/`MD-*`/`TA-*` techniques.
+3. **Phase 3 (QA):** `browser` subagent checks 0 console errors, broken asset requests, effect/fallback budgets, measurable Design Laws thresholds, and that motion/3D matches the approved references at desktop + narrow widths.
 
 **Keep this dataset additive:** whenever you find a new exceptional site or open-source 3D repo, add it here with its stack and prompt tags so ui-forge keeps getting better combinations.
 
