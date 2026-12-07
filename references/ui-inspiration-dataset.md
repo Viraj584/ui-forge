@@ -76,6 +76,19 @@ Use these for the **3D centerpiece / interactive models** layer. Prefer `.glb` /
 | S-02 | **Linear (linear.app)** | Restrained animation, polished micro-interactions, site-as-proof-point | linear.app | — (closed) | Fade-in scroll reveals, purposeful motion, crisp surfaces | "SaaS product site", "restrained motion" |
 | S-03 | **Mantine** | 100+ components + 50+ hooks for data-rich apps and forms | mantine.dev | https://github.com/mantinedev/mantine | React batteries-included component kit | "data-rich admin dashboard", "forms" |
 
+### B6 — Kinetic Typography & Text Animation Showcases
+
+| # | Reference | Exceptional quality | Live URL | Open-source repo | Stack / techniques to sample | Best sampled for prompts like… |
+|---|-----------|---------------------|----------|------------------|------------------------------|-------------------------------|
+| K-01 | **React Bits** | Copy-paste React text effects: variable-font pressure, blur-in focus, scramble decode, magnetic/repel characters | reactbits.dev | https://github.com/DavidHDev/react-bits | React + Tailwind + Motion + GSAP; sample `TA-03`, `TA-07`, `TA-19`, `TA-22` | "variable font hover headline", "text scramble decoder", "magnetic letters" |
+| K-02 | **Motion Primitives** | Spring-based text transitions: word stagger, rotating/looping words, masked line reveals | motion-primitives.com | https://github.com/ibelick/motion-primitives | Motion (Framer Motion) `AnimatePresence` + custom text components; sample `TA-04`, `TA-06`, `TA-10` | "animated headline transitions", "rotating hero word", "word-by-word reveal" |
+| K-03 | **Codrops Typography Demos** | Experimental kinetic type, SVG path lettering, WebGL/mask text and shutter reveals from the Codrops playground | tympanus.net/codrops/tag/typography | — (tutorials; check per-demo assets and license) | Vanilla JS + SVG + GSAP + Three.js/WebGL; sample `TA-14`, `TA-16`, `TA-25`, `TA-28` | "text on a circular path", "3D extruded wordmark", "SVG signature draw" |
+| K-04 | **Magic UI Text Animate** | Word/character stagger primitives plus gradient sheen and marquee text for marketing heroes | magicui.design/docs/components/text-animate | https://github.com/magicuidesign/magicui | React + Tailwind + Motion; sample `TA-05`, `TA-06`, `TA-20`, `TA-31` | "animated gradient headline", "staggered marketing copy", "text marquee" |
+| K-05 | **NumberFlow** | Spring-rolled, locale-aware numeric transitions with grouping, signs, and unit slots | number-flow.barvian.me | https://github.com/barvian/number-flow | Web Components / React + `Intl.NumberFormat`; sample `TA-01`, `TA-09` | "animated KPI counter", "locale-aware metric roll", "live dashboard numbers" |
+| K-06 | **GSAP SplitText** | Production line/word/char splitting with responsive re-splitting; pairs cleanly with ScrollTrigger timelines | gsap.com/docs/v3/Plugins/SplitText | — (GSAP plugin, free under the standard license) | GSAP + ScrollTrigger + SplitText; sample `TA-04`, `TA-06`, `TA-11` | "masked hero title reveal", "scroll-scrubbed headline", "staggered line reveal" |
+
+Recipe implementations, reduced-motion fallbacks, and the archetype pairing matrix live in [`references/text-animations.md`](./text-animations.md). Use these showcases for visual direction and source patterns; pick the concrete `TA-*` IDs from the recipe reference.
+
 ---
 
 ## Part C — Prompt → Reference Combination Matrix
@@ -91,6 +104,9 @@ Use this when the user gives a plain-English prompt. Pick 1–3 rows, combine th
 | "dense SaaS / developer dashboard" | professional, classy, density | S-01 + S-02 + S-03 | React + Tailwind v4 + shadcn/ui (Radix) + TanStack Table + Lucide/Phosphor + Geist/JetBrains Mono |
 | "athletic / consumer bento product UI" | funky, professional, 3d | B- blueprint B (quality-and-blueprints.md) + F-01 | Tailwind v4 + framer-motion `layoutId` + Radix + open 3D `.glb` (BodyParts3D) |
 | "smooth scrolling, buttery site" | smooth, transitions | P-01 + Lenis | Lenis + `@studio-freight/react-lenis` + Framer Motion `useScroll` |
+| "kinetic typography hero with scroll reveals" | kinetic, typography, animated, smooth | K-01 + K-02 + K-06 + [`text-animations.md`](./text-animations.md) (`TA-04` + `TA-11` + `TA-31`) | React + Tailwind v4 + Motion + GSAP SplitText + Fontsource |
+| "editorial magazine with hand-set type motion" | editorial, typography, classy, luxury | K-03 + K-06 + [`text-animations.md`](./text-animations.md) (`TA-19`/`TA-25` + `TA-04` + `TA-15`) | React + Tailwind v4 + Motion + GSAP SplitText + Cormorant Garamond/Inter/JetBrains Mono |
+| "dashboard with animated metrics and terminals" | saas, data, kinetic, professional | K-04 + K-05 + [`text-animations.md`](./text-animations.md) (`TA-02` + `TA-09`/`TA-01`) | React + Tailwind v4 + shadcn/ui + NumberFlow + Motion + Geist/JetBrains Mono |
 
 ---
 

@@ -47,6 +47,23 @@ All entries below are real, verified, free/open-source UI toolkits and design he
 
 ---
 
+## 3.5 Kinetic Typography & Text Animation Libraries
+
+Dedicated text-motion tooling for the 32 recipes in [`references/text-animations.md`](./text-animations.md). Use the existing project stack first; each entry is verified free/open-source or free-to-use at the time of curation.
+
+| Toolkit | License | Best For | Link |
+| :--- | :--- | :--- | :--- |
+| **GSAP SplitText** | Free (GSAP Standard License) | Responsive line/word/char splitting for masked rise (`TA-04`), word stagger (`TA-06`), and ScrollTrigger-synchronized reveals. | https://gsap.com/docs/v3/Plugins/SplitText/ |
+| **React Bits** | MIT | Copy-paste React text effects: variable-font pressure (`TA-07`), blur-in (`TA-19`), scramble decode (`TA-03`), magnetic scatter (`TA-22`). | https://reactbits.dev |
+| **Motion Primitives** | MIT | Motion (Framer Motion) text transitions for rotating words (`TA-10`), word stagger (`TA-06`), and masked reveals (`TA-04`). | https://motion-primitives.com |
+| **NumberFlow** | MIT | Locale-aware animated digits for KPIs (`TA-09`), including grouping, signs, and unit slots. | https://number-flow.barvian.me |
+| **SplitType** | MIT | Dependency-free line/word/char wrappers for `TA-04` and `TA-06`; revert splits during teardown. | https://github.com/lukePeavey/SplitType |
+| **Splitting.js** | MIT | Indexed word/char spans exposed as CSS variables for stagger, wave (`TA-29`), and tracking effects. | https://splitting.js.org |
+
+Pair every library with the shared accessibility contract in `references/text-animations.md`: `aria-label` on the semantic parent, `aria-hidden="true"` on split spans, tabular numerals on numeric recipes, and a static `prefers-reduced-motion` fallback.
+
+---
+
 ## 4. 3D WebGL, Shaders & Open-Source 3D Assets
 
 | Toolkit | License | Best For | Link |

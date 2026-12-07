@@ -18,6 +18,7 @@ Run `node scripts/anti-slop-preflight.mjs` **before** any code is generated. It 
 | 6 | **Above-the-Fold Composition** | Hero title/CTA/visual crowded or overlapping on `1280×800` | Hero title, visual focal point, and primary CTA fit cleanly without crowding or overlap |
 | 7 | **Motion Has Purpose** | Everything bounces, spins, or fades on load; no easing discipline | Physics-based timing (100ms hover ease-out, 350ms page transition ease-in-out); `prefers-reduced-motion` respected |
 | 8 | **Reference-Driven** | UI invented from scratch with no real-world reference | At least 1–3 references from `ui-inspiration-dataset.md` Part B recorded in `design-contract.md` |
+| 9 | **Text Animation Discipline & Accessibility** | Every heading animates on load, stacked treatments (RGB glitch + gradient flow + 3D extrude), split text invisible to assistive tech, motion forced under reduced-motion | One hero effect + at most two micro/scroll effects per viewport; semantic text keeps an `aria-label` parent with `aria-hidden` split spans; `prefers-reduced-motion` renders the static fallback |
 
 ---
 
@@ -67,21 +68,24 @@ Score the design contract before building. **Must score ≥85 to proceed.**
 
 When a user gives a plain-English prompt, classify it into one of these archetypes first. Each archetype locks in a stack, palette direction, and motion language so the AI cannot drift into generic slop.
 
-| Archetype | Keywords in prompt | Locked stack | Palette direction | Motion language |
-|:---|:---|:---|:---|:---|
-| **Premium Product Launch** | apple, premium, launch, product, smooth | React + Tailwind v4 + R3F + Drei + GSAP ScrollTrigger + Lenis | Matte obsidian + single accent + washi ivory | Pin + scrub scroll, frame-sequence canvas, single-message-at-a-time |
-| **Lusion-Style 3D Narrative** | lusion, 3d, narrative, webgl, morphing, interactive | React + Tailwind v4 + Three.js + R3F + Drei + Custom GLSL + GSAP + Lenis | Deep ink + domain-warped shader + metallics | Mutable motion store synced to `useFrame`, vertex-displaced ribbons, GPU particles |
-| **Funky Marketing Landing** | funky, bold, animated, bento, shimmer, marquee | React + Tailwind + Framer Motion + Aceternity/Magic UI | Saturated intentional accents (not generic purple) | `layoutId` shared-element transitions, magnetic cursor, shimmer heroes |
-| **Classy Editorial Luxury** | classy, editorial, luxury, fashion, magazine | React + Tailwind v4 + Motion + Radix + Cormorant Garamond/Inter/JetBrains Mono | Cream + ink + gold/copper accent | Restrained fade-in scroll reveals, micro-interactions, generous whitespace |
-| **Dense SaaS / Dev Tool** | saas, dashboard, developer, admin, dense | React + Tailwind v4 + shadcn/ui (Radix) + TanStack Table + Geist/JetBrains Mono | Slate + hairline borders + single accent | Instant optimistic updates, URL-synced filters, keyboard-first `⌘K` |
-| **Athletic / Consumer Bento** | athletic, fitness, consumer, bento, telemetry | Tailwind v4 + framer-motion `layoutId` + Radix + open 3D `.glb` | Matte black + volt lime + chalk dark/light | Spring indicator pill, live telemetry bar, color-coded readiness pills |
+| Archetype | Keywords in prompt | Locked stack | Palette direction | Motion language | Text animations (TA-*) |
+|:---|:---|:---|:---|:---|:---|
+| **Premium Product Launch** | apple, premium, launch, product, smooth | React + Tailwind v4 + R3F + Drei + GSAP ScrollTrigger + Lenis | Matte obsidian + single accent + washi ivory | Pin + scrub scroll, frame-sequence canvas, single-message-at-a-time | Hero `TA-04`/`TA-17` · Scroll `TA-11` · Micro `TA-31` |
+| **Lusion-Style 3D Narrative** | lusion, 3d, narrative, webgl, morphing, interactive | React + Tailwind v4 + Three.js + R3F + Drei + Custom GLSL + GSAP + Lenis | Deep ink + domain-warped shader + metallics | Mutable motion store synced to `useFrame`, vertex-displaced ribbons, GPU particles | Hero `TA-16`/`TA-24` · Scroll `TA-28` · Micro `TA-22` |
+| **Funky Marketing Landing** | funky, bold, animated, bento, shimmer, marquee | React + Tailwind + Framer Motion + Aceternity/Magic UI | Saturated intentional accents (not generic purple) | `layoutId` shared-element transitions, magnetic cursor, shimmer heroes | Hero `TA-10`/`TA-20` · Scroll `TA-06` · Micro `TA-21` |
+| **Classy Editorial Luxury** | classy, editorial, luxury, fashion, magazine | React + Tailwind v4 + Motion + Radix + Cormorant Garamond/Inter/JetBrains Mono | Cream + ink + gold/copper accent | Restrained fade-in scroll reveals, micro-interactions, generous whitespace | Hero `TA-19`/`TA-25` · Scroll `TA-04` · Micro `TA-15` |
+| **Dense SaaS / Dev Tool** | saas, dashboard, developer, admin, dense | React + Tailwind v4 + shadcn/ui (Radix) + TanStack Table + Geist/JetBrains Mono | Slate + hairline borders + single accent | Instant optimistic updates, URL-synced filters, keyboard-first `⌘K` | Hero `TA-02` · Scroll `TA-04` · Micro `TA-09`/`TA-01` |
+| **Athletic / Consumer Bento** | athletic, fitness, consumer, bento, telemetry | Tailwind v4 + framer-motion `layoutId` + Radix + open 3D `.glb` | Matte black + volt lime + chalk dark/light | Spring indicator pill, live telemetry bar, color-coded readiness pills | Hero `TA-26`/`TA-06` · Scroll `TA-12` · Micro `TA-09`/`TA-32` |
+
+Text animation IDs mirror the pairing matrix in [`text-animations.md`](./text-animations.md). Choose one candidate per occupied slot and stay within the budget: one hero effect, at most two micro/scroll effects per viewport.
 
 **How to use (Phase 1):**
 1. Read user prompt → match keywords to archetype above
 2. If no archetype fits, ask the user clarifying questions (see §5)
 3. Lock the archetype's stack + palette + motion in `design-contract.md`
 4. Pick 1–3 references from Part B matching the archetype
-5. Run anti-slop preflight → build → QA
+5. Record hero/scroll/micro `TA-*` IDs plus reduced-motion fallbacks in `design-contract.md` §2.5
+6. Run anti-slop preflight → build → QA
 
 ---
 
@@ -102,5 +106,5 @@ Record answers in `design-contract.md` under "Aesthetic Anchor & Palette" and "A
 ## How this feeds ui-forge (updated)
 
 1. **Phase 1 (Design Brief):** Classify prompt → lock archetype → pick 1–3 references from dataset → write `design-contract.md` → run `node scripts/anti-slop-preflight.mjs` (must pass).
-2. **Phase 2 (Subagents):** `ui-forge-foundation` scaffolds tokens/motion; `ui-forge-feature` builds pages + Three.js/R3F scenes using the locked archetype stack.
+2. **Phase 2 (Subagents):** `ui-forge-foundation` scaffolds tokens/motion plus accessible kinetic-text primitives; `ui-forge-feature` builds pages + Three.js/R3F scenes and applies the chosen `TA-*` treatments using the locked archetype stack.
 3. **Phase 3 (QA):** `browser` subagent checks 0 console errors, broken assets, anti-slop scorecard ≥85, and motion/3D match references.
