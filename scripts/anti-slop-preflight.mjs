@@ -12,17 +12,20 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 
 function resolveContractPath() {
   const arg = process.argv[2];
+  if (arg) {
+    // Never silently fall through when the caller passed an explicit path.
+    return path.resolve(process.cwd(), arg);
+  }
   const candidates = [
-    arg ? path.resolve(process.cwd(), arg) : null,
     path.resolve(process.cwd(), 'design-contract.md'),
     path.resolve(process.cwd(), 'references', 'design-contract.md'),
     path.resolve(SCRIPT_DIR, '..', 'references', 'design-contract.md'),
-  ].filter(Boolean);
+  ];
 
   for (const candidate of candidates) {
     if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;
   }
-  return candidates[0] || path.resolve(SCRIPT_DIR, '..', 'references', 'design-contract.md');
+  return candidates[0];
 }
 
 const CONTRACT = resolveContractPath();
@@ -59,9 +62,29 @@ function readContract() {
 }
 
 function contentForSlopScan(content) {
-  // The guardrails section intentionally names anti-patterns; exclude it from slop-pattern scanning
-  // so the template/contract can document the rules without self-triggering.
-  return content.replace(/##\s*5\.\s*Anti-AI-Slop Guardrails[\s\S]*?(?=^##\s|\Z)/m, '');
+  // Exclude Section 5 (Anti-AI-Slop Guardrails) cleanly through the next top-level heading or EOF.
+  const lines = content.split(/\r?\n/);
+  const out = [];
+  let inGuardrails = false;
+  for (const line of lines) {
+    if (/^##\s+5\.\s*Anti-AI-Slop Guardrails\b/i.test(line)) {
+      inGuardrails = true;
+      continue;
+    }
+    if (inGuardrails && /^##\s+/.test(line)) {
+      inGuardrails = false;
+    }
+    if (!inGuardrails) out.push(line);
+  }
+  return out.join('\n');
+}
+
+function stripNegationLines(content) {
+  // Ignore rule/prohibition lines that document what NOT to do (e.g. "never stack ...").
+  return content
+    .split(/\r?\n/)
+    .filter((line) => !/\b(never\s+stack|no\s+slop\s+stacking|do\s+not\s+stack|avoid\s+stacking|forbidden\s+combo|prohibited)\b/i.test(line))
+    .join('\n');
 }
 
 function checkSlop(content) {
@@ -84,23 +107,26 @@ function checkPalette(content) {
 function checkKineticTypography(content) {
   const issues = [];
   const warnings = [];
-  const lower = content.toLowerCase();
+  const scanContent = stripNegationLines(contentForSlopScan(content));
   const taIds = content.match(/\bTA-(?:0[1-9]|[12]\d|3[0-2])\b/g) || [];
   const mentionsTextAnimation = /\b(text[- ]animation|kinetic typography|text-animations\.md)\b/i.test(content) || taIds.length > 0;
 
-  // Stacking: the same node/area getting the three named "forbidden combo" effects.
-  const hasRgbGlitch = /\brgb[- ]glitch\b|TA-13\b/i.test(content);
-  const hasGradientFlow = /\bgradient[- ]flow\b|TA-05\b/i.test(content);
-  const hasExtrude = /\b3d[- ]extrude\b|TA-16\b/i.test(content);
-  if (hasRgbGlitch && hasGradientFlow && hasExtrude) {
-    issues.push('Forbidden stacking detected: rgb-glitch (TA-13) + gradient-flow (TA-05) + 3d-extrude (TA-16) appear together. Pick one hero text effect.');
+  // Stacking: detect RGB Glitch + Gradient Flow + 3D Extrude combined on the same slot/line.
+  for (const line of scanContent.split(/\r?\n/)) {
+    const hasRgbGlitch = /\brgb[- ]glitch\b|\bTA-13\b/i.test(line);
+    const hasGradientFlow = /\bgradient[- ]flow\b|\bTA-05\b/i.test(line);
+    const hasExtrude = /\b3d[- ]extrude\b|\bTA-16\b/i.test(line);
+    if (hasRgbGlitch && hasGradientFlow && hasExtrude) {
+      issues.push('Forbidden stacking detected on one slot: rgb-glitch (TA-13) + gradient-flow (TA-05) + 3d-extrude (TA-16). Pick one hero text effect.');
+      break;
+    }
   }
 
-  // Obvious anti-slop motion smells.
-  if (/\binfinite\s+bounce\b/i.test(content) || /\b(bounce|wiggle|pulse)\b.{0,40}\binfinite\b/i.test(content)) {
+  // Obvious anti-slop motion smells (excluding guardrail/prohibition text).
+  if (/\binfinite\s+bounce\b/i.test(scanContent) || /\b(bounce|wiggle|pulse)\b.{0,40}\binfinite\b/i.test(scanContent)) {
     issues.push('Motion slop detected: "infinite bounce" style looping is not allowed for text/CTA emphasis.');
   }
-  if (/\banimat(e|ion)\s+everything\b/i.test(content) || /\beverything\s+animat/i.test(content)) {
+  if (/\banimat(e|ion)\s+everything\b/i.test(scanContent) || /\beverything\s+animat/i.test(scanContent)) {
     issues.push('Motion slop detected: "animate everything" violates the one-hero-effect budget.');
   }
 

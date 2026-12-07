@@ -159,23 +159,35 @@ function checkTextAnimationsReference() {
 function checkCoreMemoryFiles() {
   const missingFiles = [];
   const missingRefs = [];
+  const brokenLinks = [];
   for (const rel of CORE_MEMORY_FILES) {
-    const { text, error } = readText(rel);
+    const { abs, text, error } = readText(rel);
     if (error) {
       missingFiles.push(`${rel} (${error})`);
       continue;
     }
-    if (!text.includes('text-animations.md')) {
+    if (!/\btext-animations\.md\b/.test(text)) {
       missingRefs.push(rel);
+      continue;
+    }
+    // Verify any markdown link targeting text-animations.md actually resolves on disk.
+    const linkMatches = text.matchAll(/\[[^\]]+\]\(([^)]*text-animations\.md(?:#[^)]*)?)\)/g);
+    for (const match of linkMatches) {
+      const target = match[1].split('#')[0];
+      const resolved = path.resolve(path.dirname(abs), target);
+      if (!fs.existsSync(resolved)) {
+        brokenLinks.push(`${rel} -> ${target}`);
+      }
     }
   }
-  const ok = missingFiles.length === 0 && missingRefs.length === 0;
+  const ok = missingFiles.length === 0 && missingRefs.length === 0 && brokenLinks.length === 0;
   const details = [];
-  if (missingFiles.length === 0 && missingRefs.length === 0) {
-    details.push(`all ${CORE_MEMORY_FILES.length} core memory files reference text-animations.md`);
+  if (ok) {
+    details.push(`all ${CORE_MEMORY_FILES.length} core memory files cleanly reference text-animations.md`);
   }
   for (const f of missingFiles) details.push(`missing file: ${f}`);
   for (const f of missingRefs) details.push(`missing text-animations.md reference: ${f}`);
+  for (const b of brokenLinks) details.push(`broken markdown link: ${b}`);
   record('core memory files reference text-animations.md', ok, details);
 }
 
@@ -193,17 +205,24 @@ function checkCatalog() {
   }
   record('text-animations catalog present', true, [rel]);
 
-  const missingIds = TA_IDS.filter((id) => !new RegExp(`\\b${id}\\b`).test(text));
-  record('catalog contains TA-01..TA-32', missingIds.length === 0,
-    missingIds.length === 0 ? ['all 32 TA IDs present'] : missingIds.map((id) => `missing ${id}`));
+  const missingPairs = [];
+  TA_IDS.forEach((id, idx) => {
+    const slug = ALL_SLUGS[idx];
+    const pairRe = new RegExp(`id\\s*:\\s*['"]${escapeRegExp(id)}['"][\\s\\S]{0,80}?slug\\s*:\\s*['"]${escapeRegExp(slug)}['"]`);
+    if (!pairRe.test(text)) {
+      missingPairs.push(`${id} (${slug})`);
+    }
+  });
+  record('catalog contains TA-01..TA-32 paired slugs', missingPairs.length === 0,
+    missingPairs.length === 0 ? ['all 32 TA ID + slug pairs verified'] : missingPairs.map((p) => `missing/mismatched pair: ${p}`));
 
-  const hasReducedMotion = /prefers-reduced-motion/i.test(text);
+  const hasReducedMotion = /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/i.test(text) && /matchMedia\(\s*['"]\(prefers-reduced-motion:\s*reduce\)['"]\s*\)/i.test(text);
   record('catalog reduced-motion handling', hasReducedMotion,
-    hasReducedMotion ? ['prefers-reduced-motion handling present'] : ['missing prefers-reduced-motion handling']);
+    hasReducedMotion ? ['CSS media query + JS matchMedia reduced-motion handling present'] : ['missing CSS or JS prefers-reduced-motion handling']);
 
-  const hasAriaHidden = /aria-hidden\s*=\s*["']?true["']?/i.test(text) || /aria-hidden/i.test(text);
-  record('catalog aria-hidden discipline', hasAriaHidden,
-    hasAriaHidden ? ['aria-hidden usage present'] : ['missing aria-hidden accessibility discipline']);
+  const hasAriaHiddenTrue = /aria-hidden\s*=\s*["']true["']|setAttribute\(\s*['"]aria-hidden['"]\s*,\s*['"]true['"]\s*\)/i.test(text);
+  record('catalog aria-hidden="true" discipline', hasAriaHiddenTrue,
+    hasAriaHiddenTrue ? ['aria-hidden="true" split-text discipline present'] : ['missing aria-hidden="true" accessibility discipline']);
 
   const scriptTags = countTag(text, 'script');
   const styleTags = countTag(text, 'style');

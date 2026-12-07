@@ -14,8 +14,8 @@
     --border: #262a36;
     --border-strong: #373d4f;
     --ink: #eceef2;
-    --ink-muted: #8b92a1;
-    --ink-dim: #5e6575;
+    --ink-muted: #98a0b0;
+    --ink-dim: #8c94a6;
     --accent-1: #00d9a5;
     --accent-1-soft: rgba(0, 217, 165, 0.12);
     --accent-1-ink: #071411;
@@ -46,8 +46,8 @@
     --border: #dcd6ca;
     --border-strong: #bfb7a7;
     --ink: #15161a;
-    --ink-muted: #5a606d;
-    --ink-dim: #7b818f;
+    --ink-muted: #525866;
+    --ink-dim: #575d6a;
     --accent-1: #008f6c;
     --accent-1-soft: rgba(0, 143, 108, 0.11);
     --accent-1-ink: #ffffff;
@@ -1510,7 +1510,7 @@
     {
       id: 'TA-04', slug: 'masked-rise', name: 'Masked Rise', tier: 'Core',
       category: 'Entry Reveals', trigger: 'Entry', slot: 'Hero title',
-      stack: 'DOM + WAAPI', archetypes: ['P', 'E'], fallback: 'Unmasked title',
+      stack: 'DOM + WAAPI', archetypes: ['P', 'E', 'D'], fallback: 'Unmasked title',
       cue: 'ENTRY / REPLAY',
       desc: 'Stationary overflow-hidden baseline clip masks lifting staggered words cleanly into reading alignment.',
       html: `<h1 data-ta="masked-rise" aria-label="Built for altitude.">Built for altitude.</h1>`,
@@ -1787,9 +1787,21 @@
   const track = span(v);
   track.style.whiteSpace = "nowrap";
   for (let i = 0; i < 2; i++) span(track, original).style.paddingInlineEnd = "2em";
+  const button = document.getElementById(host.dataset.toggle || "");
   const motion = animate(track, [{ transform: "translateX(0)" }, { transform: "translateX(-50%)" }],
-    { duration: 4000, easing: "linear", iterations: Infinity });
-  on(document, "visibilitychange", () => document.hidden ? motion.pause() : motion.play());
+    { duration: 4000, easing: "linear", iterations: button ? Infinity : 1 });
+  let paused = false, visible = true;
+  const sync = () => {
+    if (paused || !visible || document.hidden) motion.pause();
+    else if (motion.playState !== "finished") motion.play();
+  };
+  const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+  io.observe(host);
+  cleanup.push(() => io.disconnect());
+  on(document, "visibilitychange", sync);
+  if (button) {
+    on(button, "click", () => { paused = !paused; sync(); button.textContent = paused ? "Resume ribbon" : "Pause ribbon"; });
+  }
 });`
     },
     {
@@ -2768,6 +2780,10 @@
 
         function run() {
           clearAll();
+          if (isReducedMotion()) {
+            host.textContent = text;
+            return;
+          }
           const pid = 'ta14-wave-path';
           host.innerHTML = `<svg class="ta-path-svg" aria-hidden="true" viewBox="0 0 300 84">
             <defs>
@@ -2778,11 +2794,14 @@
               <textPath id="ta14-tp" href="#${pid}" startOffset="6%">${text}</textPath>
             </text>
           </svg>`;
-          if (isReducedMotion()) return;
           const tp = host.querySelector('#ta14-tp');
           let raf = 0;
           const start = performance.now();
           const tick = (now) => {
+            if (stageEl.closest('.card')?.classList.contains('hidden')) {
+              raf = 0;
+              return;
+            }
             const t = (now - start) / 1000;
             const offset = 6 + Math.sin(t * 1.4) * 6;
             tp.setAttribute('startOffset', `${offset.toFixed(2)}%`);
@@ -2794,7 +2813,7 @@
 
         run();
         api.replay = run;
-        api.settle = run;
+        api.settle = () => { clearAll(); host.textContent = text; };
         break;
       }
 
@@ -2954,6 +2973,10 @@
           let raf = 0;
           const start = performance.now();
           const loop = (now) => {
+            if (stageEl.closest('.card')?.classList.contains('hidden')) {
+              raf = 0;
+              return;
+            }
             drawFrame((now - start) / 1000);
             raf = requestAnimationFrame(loop);
           };
@@ -3191,12 +3214,13 @@
 
         setup();
         api.replay = () => {
+          setup();
           if (isReducedMotion()) return;
           setActive(true);
           const t = setTimeout(() => setActive(false), 750);
           addCleanup(() => clearTimeout(t));
         };
-        api.settle = () => { clearAll(); btn.textContent = text; btn.classList.remove('is-active'); };
+        api.settle = () => { clearAll(); tracks = []; btn.textContent = text; btn.classList.remove('is-active'); };
         break;
       }
 
@@ -3713,6 +3737,7 @@
 
         setup();
         api.replay = () => {
+          setup();
           if (isReducedMotion()) return;
           pull(true);
           const t = setTimeout(() => pull(false), 540);
@@ -3885,7 +3910,7 @@
       inspectBtn.type = 'button';
       inspectBtn.className = 'btn btn-sm';
       inspectBtn.textContent = 'Recipe';
-      inspectBtn.addEventListener('click', () => openDrawer(item));
+      inspectBtn.addEventListener('click', () => openDrawer(item, inspectBtn));
 
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
@@ -3915,7 +3940,13 @@
       const haystack = `${item.id} ${item.slug} ${item.name} ${item.category} ${item.slot} ${item.desc} ${item.stack}`.toLowerCase();
       const matchQ = !q || haystack.includes(q);
       const show = matchCat && matchArch && matchQ;
+      const wasHidden = card.classList.contains('hidden');
       card.classList.toggle('hidden', !show);
+      const ctrl = controllers.get(item.id);
+      if (ctrl) {
+        if (!show && !wasHidden) ctrl.settle();
+        else if (show && wasHidden && !isReducedMotion()) ctrl.replay();
+      }
       if (show) visible++;
     });
 
@@ -3950,8 +3981,17 @@
     });
   }
 
-  // Drawer Modal
-  function openDrawer(item) {
+  // Drawer Modal (with inert background, focus trap, and focus restoration)
+  let drawerTriggerEl = null;
+
+  function getDrawerFocusables() {
+    const drawer = document.querySelector('#drawerBackdrop .drawer');
+    if (!drawer) return [];
+    return Array.from(drawer.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+  }
+
+  function openDrawer(item, triggerEl) {
+    drawerTriggerEl = triggerEl || document.activeElement;
     state.activeDrawerId = item.id;
     document.getElementById('drawerId').textContent = item.id;
     document.getElementById('drawerTitle').textContent = item.name;
@@ -3987,6 +4027,8 @@
     document.getElementById('copyJsBtn').addEventListener('click', (e) => copyText(item.recipe, e.currentTarget, `${item.id} JS recipe copied`));
 
     const backdrop = document.getElementById('drawerBackdrop');
+    const shell = document.querySelector('.shell');
+    if (shell) shell.inert = true;
     backdrop.classList.add('open');
     backdrop.setAttribute('aria-hidden', 'false');
     document.getElementById('drawerCloseBtn').focus();
@@ -3994,9 +4036,15 @@
 
   function closeDrawer() {
     const backdrop = document.getElementById('drawerBackdrop');
+    const shell = document.querySelector('.shell');
     backdrop.classList.remove('open');
     backdrop.setAttribute('aria-hidden', 'true');
+    if (shell) shell.inert = false;
     state.activeDrawerId = null;
+    if (drawerTriggerEl && typeof drawerTriggerEl.focus === 'function') {
+      drawerTriggerEl.focus();
+    }
+    drawerTriggerEl = null;
   }
 
   // Event Wiring
@@ -4079,6 +4127,20 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && state.activeDrawerId) closeDrawer();
+      if (e.key === 'Tab' && state.activeDrawerId) {
+        const focusables = getDrawerFocusables();
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
       if (e.key === '/' && document.activeElement !== searchInput && !state.activeDrawerId) {
         e.preventDefault();
         searchInput.focus();
