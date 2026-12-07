@@ -148,12 +148,42 @@ function checkKineticTypography(content) {
   };
 }
 
+function uniqueIds(content, re) {
+  return new Set(content.match(re) || []);
+}
+
+// Non-breaking recognition of the upgraded memory catalogs.
+// Counts Color (SW-###), Visual (FX-*), and Motion (MD-*) references and enforces
+// a reduced-motion acknowledgment whenever visual or motion effects are selected.
+function checkMemoryIds(content) {
+  const swIds = uniqueIds(content, /\bSW-(?:00[1-9]|0[1-9]\d|[12]\d{2}|3[0-4]\d)\b/g);
+  const fxIds = uniqueIds(content, /\bFX-(?:0[1-9]|[12]\d|3[0-6])\b/g);
+  const mdIds = uniqueIds(content, /\bMD-(?:0[1-9]|[12]\d|3[0-4])\b/g);
+  const hasReducedMotion = /prefers-reduced-motion/i.test(content);
+  const issues = [];
+
+  if ((fxIds.size > 0 || mdIds.size > 0) && !hasReducedMotion) {
+    issues.push(
+      'Visual/motion effects are referenced (FX/MD IDs) but `prefers-reduced-motion` is not mentioned.',
+    );
+  }
+
+  return {
+    swCount: swIds.size,
+    fxCount: fxIds.size,
+    mdCount: mdIds.size,
+    hasReducedMotion,
+    issues,
+  };
+}
+
 function main() {
   const content = readContract();
   const slop = checkSlop(content);
   const missing = checkSections(content);
   const missingPalette = checkPalette(content);
   const kinetic = checkKineticTypography(content);
+  const memory = checkMemoryIds(content);
 
   let failures = 0;
 
@@ -208,6 +238,22 @@ function main() {
   for (const warning of kinetic.warnings) {
     console.log(`   ℹ️  ${warning}`);
   }
+
+  // Upgraded-memory reference recognition (Color / Text / Visual / Motion).
+  if (memory.issues.length > 0) {
+    failures++;
+    console.log('\n❌ EFFECT REDUCED-MOTION GUARDRAILS:');
+    for (const issue of memory.issues) console.log(`   • ${issue}`);
+    console.log('   Add a static `prefers-reduced-motion` fallback for every referenced FX/MD effect.');
+  } else {
+    console.log('\n✅ Effect references recognized.');
+  }
+  const totalRefs = memory.swCount + kinetic.taCount + memory.fxCount + memory.mdCount;
+  console.log(
+    `   Detected → Color (SW-###): ${memory.swCount} · Text (TA-*): ${kinetic.taCount}`
+    + ` · Visual (FX-*): ${memory.fxCount} · Motion (MD-*): ${memory.mdCount}`
+    + `${totalRefs === 0 ? ' (no catalog IDs referenced)' : ''}`,
+  );
 
   console.log(`\n${failures === 0 ? '✅ PREFLIGHT PASSED — safe to build' : '⛔ PREFLIGHT FAILED — fix issues above'}`);
   process.exit(failures === 0 ? 0 : 1);
